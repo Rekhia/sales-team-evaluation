@@ -1,0 +1,785 @@
+<!doctype html>
+<html lang="ar" dir="rtl">
+<head>
+<meta charset="utf-8" />
+<meta name="viewport" content="width=device-width, initial-scale=1, viewport-fit=cover" />
+<meta name="color-scheme" content="light dark" />
+<link rel="icon" href="data:," />
+<title>تقييم فرق المبيعات — التقرير الشهري</title>
+<link rel="preconnect" href="https://fonts.googleapis.com">
+<link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
+<link href="https://fonts.googleapis.com/css2?family=Cairo:wght@400;600;700;800;900&display=swap" rel="stylesheet">
+<style>
+  :root{
+    --bg:#f4f6f8; --surface:#ffffff; --surface2:#eef1f4; --ink:#14202e; --muted:#5b6b7c;
+    --line:#dde3e9; --navy:#0e2238; --navy2:#16324f;
+    --teal:#0e7a6d; --teal-soft:#e2f2ef;
+    --gold:#b8860b; --gold-soft:#fdf3d7; --gold-line:#ecd28a;
+    --red:#c0392b; --red-soft:#fbeae7;
+    --amber:#b96a00; --amber-soft:#fdf0dd;
+    --green:#177245; --green-soft:#e4f3ea;
+    --shadow:0 1px 3px rgba(14,34,56,.08),0 8px 24px rgba(14,34,56,.06);
+    --radius:14px;
+  }
+  @media (prefers-color-scheme: dark){
+    :root{
+      --bg:#0c141d; --surface:#14202e; --surface2:#1a2a3c; --ink:#eef3f7; --muted:#9db0c1;
+      --line:#26394f; --navy:#0a1928; --navy2:#12283f;
+      --teal:#2fbfa9; --teal-soft:#123832;
+      --gold:#e3b94e; --gold-soft:#3a2f10; --gold-line:#6b5518;
+      --red:#ef8a7d; --red-soft:#3d1d18;
+      --amber:#eda93f; --amber-soft:#3a2a10;
+      --green:#4cc983; --green-soft:#143325;
+      --shadow:0 1px 3px rgba(0,0,0,.35),0 8px 24px rgba(0,0,0,.25);
+    }
+  }
+  *{box-sizing:border-box}
+  html{scroll-behavior:smooth}
+  body{margin:0;background:var(--bg);color:var(--ink);font-family:"Cairo","Segoe UI",Tahoma,Arial,sans-serif;line-height:1.65}
+  button,[role="button"],select,input:not([type="checkbox"]){min-height:2.5rem}
+  button{font-family:inherit;cursor:pointer}
+  input,select{font-family:inherit}
+  .wrap{max-width:1180px;margin:0 auto;padding:0 16px 56px}
+
+  /* ---------- Header ---------- */
+  header.top{background:linear-gradient(135deg,var(--navy),var(--navy2));color:#fff;margin:0 -0px}
+  .top-in{max-width:1180px;margin:0 auto;padding:26px 16px 22px}
+  .top-row{display:flex;flex-wrap:wrap;gap:16px;align-items:flex-end;justify-content:space-between}
+  .brand small{display:block;color:#9fc3e0;font-weight:700;font-size:.85rem;letter-spacing:.02em}
+  .brand h1{margin:2px 0 4px;font-size:clamp(1.5rem,4.5vw,2.3rem);font-weight:900;line-height:1.3}
+  .brand p{margin:0;color:#c8d9e8;font-size:.95rem;max-width:560px}
+  .month-box{background:rgba(255,255,255,.08);border:1px solid rgba(255,255,255,.22);border-radius:12px;padding:10px 14px;display:flex;align-items:center;gap:10px}
+  .month-box label{font-weight:700;font-size:.9rem;color:#dcebf7;white-space:nowrap}
+  .month-box input{background:#fff;color:#14202e;border:0;border-radius:8px;padding:6px 10px;font-weight:700;min-height:2.5rem}
+  @media (prefers-color-scheme: dark){ .month-box input{background:#0c141d;color:#eef3f7} }
+  .actions{display:flex;flex-wrap:wrap;gap:10px;margin-top:18px}
+  .btn{border-radius:10px;border:1px solid transparent;padding:8px 18px;font-weight:800;font-size:.95rem;display:inline-flex;align-items:center;gap:8px;min-height:2.75rem}
+  .btn svg{width:18px;height:18px;flex:none}
+  .btn-gold{background:#e9b93c;color:#241a02}
+  .btn-gold:hover{background:#f2c94f}
+  .btn-ghost{background:transparent;color:#fff;border-color:rgba(255,255,255,.45)}
+  .btn-ghost:hover{background:rgba(255,255,255,.12)}
+  .btn-teal{background:var(--teal);color:#fff}
+  @media (prefers-color-scheme: dark){ .btn-teal{color:#06231e} }
+
+  /* ---------- KPI strip ---------- */
+  .kpis{display:grid;grid-template-columns:repeat(2,1fr);gap:12px;margin-top:-0px;padding-top:22px}
+  @media(min-width:760px){.kpis{grid-template-columns:repeat(3,1fr)}}
+  @media(min-width:1024px){.kpis{grid-template-columns:repeat(6,1fr)}}
+  .kpi{background:var(--surface);border:1px solid var(--line);border-radius:var(--radius);padding:14px 16px;box-shadow:var(--shadow)}
+  .kpi .k-label{font-size:.82rem;color:var(--muted);font-weight:700}
+  .kpi .k-value{font-size:1.45rem;font-weight:900;line-height:1.35;direction:ltr;text-align:right}
+  .kpi .k-sub{font-size:.8rem;color:var(--muted)}
+  .kpi.neg .k-value{color:var(--red)}
+
+  /* ---------- Sections ---------- */
+  section{margin-top:34px}
+  .sec-head{display:flex;align-items:baseline;gap:12px;flex-wrap:wrap;margin-bottom:14px}
+  .sec-head h2{margin:0;font-size:1.35rem;font-weight:900}
+  .sec-head p{margin:0;color:var(--muted);font-size:.92rem}
+
+  /* ---------- Podium ---------- */
+  .podium{display:grid;gap:14px}
+  @media(min-width:860px){.podium{grid-template-columns:repeat(3,1fr)}}
+  .win-card{background:var(--surface);border:1px solid var(--gold-line);border-radius:18px;padding:20px;box-shadow:var(--shadow);position:relative;overflow:hidden}
+  .win-card::before{content:"";position:absolute;inset-inline:0;top:0;height:5px;background:#e9b93c}
+  .win-tag{display:inline-flex;align-items:center;gap:7px;background:var(--gold-soft);color:var(--gold);font-weight:800;font-size:.85rem;border-radius:999px;padding:4px 12px}
+  .win-tag svg{width:16px;height:16px}
+  .win-name{font-size:1.5rem;font-weight:900;margin:10px 0 2px;line-height:1.4}
+  .win-team{color:var(--muted);font-weight:700;font-size:.9rem}
+  .win-stat{margin-top:12px;background:var(--surface2);border-radius:10px;padding:10px 14px;font-size:.92rem}
+  .win-stat b{font-size:1.15rem}
+  .win-why{margin:10px 0 0;color:var(--muted);font-size:.9rem}
+
+  /* ---------- Team battle ---------- */
+  .battle{display:grid;gap:14px}
+  @media(min-width:860px){.battle{grid-template-columns:1fr 1fr}}
+  .team-card{background:var(--surface);border:1px solid var(--line);border-radius:18px;padding:20px;box-shadow:var(--shadow)}
+  .team-card.winner{border-color:var(--gold-line);border-width:2px}
+  .team-head{display:flex;justify-content:space-between;align-items:flex-start;gap:10px}
+  .team-head h3{margin:0;font-size:1.2rem;font-weight:900}
+  .team-head .leader{color:var(--muted);font-weight:700;font-size:.9rem}
+  .badge-win{background:var(--gold-soft);color:var(--gold);border:1px solid var(--gold-line);font-weight:800;font-size:.8rem;border-radius:999px;padding:3px 12px;white-space:nowrap}
+  .team-total{margin:14px 0 4px;font-size:.9rem;color:var(--muted);font-weight:700}
+  .team-total b{display:block;font-size:1.7rem;color:var(--ink);line-height:1.3}
+  .metric{margin-top:12px}
+  .metric .m-row{display:flex;justify-content:space-between;font-size:.86rem;font-weight:700}
+  .metric .m-row span:last-child{direction:ltr}
+  .bar{height:9px;background:var(--surface2);border-radius:99px;overflow:hidden;margin-top:4px}
+  .bar i{display:block;height:100%;border-radius:99px;background:var(--teal);transition:width .5s ease}
+  .bar.gold i{background:#e9b93c}
+  .bar.red i{background:var(--red)}
+  .team-foot{display:flex;gap:16px;flex-wrap:wrap;margin-top:14px;padding-top:12px;border-top:1px dashed var(--line);font-size:.86rem;color:var(--muted)}
+  .team-foot b{color:var(--ink)}
+
+  /* ---------- Leader eval ---------- */
+  .leader-grid{display:grid;gap:14px}
+  @media(min-width:860px){.leader-grid{grid-template-columns:1fr 1fr}}
+  .leader-card{background:var(--surface);border:1px solid var(--line);border-radius:18px;padding:20px;box-shadow:var(--shadow)}
+  .leader-top{display:flex;justify-content:space-between;align-items:center;gap:12px}
+  .leader-top h3{margin:0;font-size:1.25rem;font-weight:900}
+  .score-ring{--p:0;width:84px;height:84px;border-radius:50%;flex:none;display:grid;place-items:center;
+    background:conic-gradient(var(--teal) calc(var(--p)*1%), var(--surface2) 0)}
+  .score-ring .in{width:66px;height:66px;border-radius:50%;background:var(--surface);display:grid;place-items:center;text-align:center}
+  .score-ring .in b{font-size:1.25rem;line-height:1.1}
+  .score-ring .in small{display:block;color:var(--muted);font-size:.68rem;font-weight:700}
+  .breakdown{margin-top:8px}
+  .verdict{margin-top:14px;border-radius:10px;padding:10px 14px;font-size:.92rem;font-weight:700}
+  .verdict.good{background:var(--green-soft);color:var(--green)}
+  .verdict.mid{background:var(--amber-soft);color:var(--amber)}
+
+  /* ---------- Table (grid) ---------- */
+  .filters{display:flex;gap:8px;flex-wrap:wrap}
+  .chip{border:1px solid var(--line);background:var(--surface);color:var(--ink);border-radius:999px;padding:6px 18px;font-weight:800;font-size:.9rem;min-height:2.5rem}
+  .chip[aria-pressed="true"]{background:var(--navy);color:#fff;border-color:var(--navy)}
+  @media (prefers-color-scheme: dark){ .chip[aria-pressed="true"]{background:#e9b93c;color:#241a02;border-color:#e9b93c} }
+  .demo-note{margin-top:18px;background:var(--amber-soft);border:1px solid var(--amber);color:var(--ink);border-radius:12px;padding:11px 16px;font-size:.93rem;font-weight:700}
+  .demo-note b{color:var(--amber)}
+  .table-card{background:var(--surface);border:1px solid var(--line);border-radius:18px;box-shadow:var(--shadow);overflow:hidden}
+  .t-grid{display:grid;grid-template-columns:32px minmax(104px,1.25fr) 100px repeat(6,minmax(72px,.78fr)) 62px 68px minmax(100px,.95fr) 42px;gap:8px;align-items:center;padding:10px 12px}
+  .t-head{background:var(--surface2);color:var(--muted);font-size:.78rem;font-weight:800;border-bottom:1px solid var(--line)}
+  .t-row{border-bottom:1px solid var(--line);font-size:.93rem}
+  .t-row:last-child{border-bottom:0}
+  .t-row.top-row{background:var(--gold-soft)}
+  .f{min-width:0}
+  .f>label{display:none;font-size:.78rem;color:var(--muted);font-weight:800;margin-bottom:3px}
+  .f input[type="number"],.f input[type="text"],.f select{width:100%;border:1px solid var(--line);border-radius:8px;background:var(--surface);color:var(--ink);padding:5px 8px;font-weight:700;font-size:.92rem}
+  .f input[type="number"]{direction:ltr;text-align:right}
+  .calc{font-weight:800;white-space:nowrap;direction:ltr;text-align:right;display:inline-block}
+  .score-pill{display:inline-block;min-width:58px;text-align:center;border-radius:999px;padding:3px 10px;font-weight:900;color:#fff;background:var(--teal)}
+  .score-pill.mid{background:var(--amber)} .score-pill.low{background:var(--red)}
+  .grade{font-size:.82rem;font-weight:800}
+  .grade.g1{color:var(--green)} .grade.g2{color:var(--teal)} .grade.g3{color:var(--amber)} .grade.g4{color:var(--red)}
+  .del-btn{background:var(--red-soft);color:var(--red);border:1px solid transparent;border-radius:8px;width:40px;height:40px;display:grid;place-items:center;padding:0}
+  .del-btn svg{width:17px;height:17px}
+  .rank-num{font-weight:900;font-size:1.05rem;color:var(--muted)}
+  .top-row .rank-num{color:var(--gold)}
+  .empty-row{padding:24px;text-align:center;color:var(--muted)}
+  @media(max-width:900px){
+    .t-head{display:none}
+    .t-grid{grid-template-columns:1fr 1fr;gap:10px 14px;padding:16px 14px}
+    .t-row{border-bottom:2px solid var(--line)}
+    .f>label{display:block}
+    .f.rank-f{grid-column:1/-1;display:flex;align-items:center;gap:8px}
+    .f.rank-f>label{display:inline;margin:0}
+    .f.del-f{grid-column:1/-1}
+    .f.del-f .del-btn{width:100%}
+  }
+
+  /* ---------- Ranking ---------- */
+  .rank-list{display:grid;gap:10px}
+  .rank-item{background:var(--surface);border:1px solid var(--line);border-radius:14px;padding:13px 16px;display:grid;grid-template-columns:auto 1fr auto;gap:14px;align-items:center;box-shadow:var(--shadow)}
+  .rank-item.first{border-color:var(--gold-line);border-width:2px}
+  .medal{width:44px;height:44px;border-radius:50%;display:grid;place-items:center;font-weight:900;font-size:1.05rem;background:var(--surface2);color:var(--muted)}
+  .rank-item.first .medal{background:#e9b93c;color:#241a02}
+  .rank-item:nth-child(2) .medal{background:#cfd8e0;color:#33475c}
+  .rank-item:nth-child(3) .medal{background:#e6c39a;color:#5f3c10}
+  .rank-main .r-name{font-weight:900;font-size:1.02rem}
+  .rank-main .r-meta{color:var(--muted);font-size:.83rem;font-weight:700}
+  .rank-score{text-align:left}
+  .rank-score b{font-size:1.3rem}
+  .rank-score small{display:block;color:var(--muted);font-weight:700;font-size:.75rem}
+  .rank-bar{grid-column:1/-1}
+
+  /* ---------- Method / add form ---------- */
+  .method{background:var(--surface);border:1px solid var(--line);border-radius:18px;padding:20px;box-shadow:var(--shadow)}
+  .method h3{margin:0 0 10px;font-size:1.1rem;font-weight:900}
+  .weights{display:grid;gap:8px}
+  @media(min-width:700px){.weights{grid-template-columns:1fr 1fr}}
+  .weight{display:flex;justify-content:space-between;gap:10px;background:var(--surface2);border-radius:10px;padding:9px 14px;font-size:.92rem;font-weight:700}
+  .weight b{white-space:nowrap}
+  .weight.neg b{color:var(--red)}
+  .method p.note{color:var(--muted);font-size:.9rem;margin:12px 0 0}
+  .add-form{background:var(--surface);border:1px dashed var(--line);border-radius:18px;padding:20px;margin-top:14px;display:none}
+  .add-form.open{display:block}
+  .add-form h3{margin:0 0 12px;font-size:1.05rem;font-weight:900}
+  .form-row{display:flex;flex-wrap:wrap;gap:10px}
+  .form-row input,.form-row select{border:1px solid var(--line);border-radius:10px;background:var(--surface);color:var(--ink);padding:8px 12px;font-weight:700;flex:1;min-width:160px}
+  .toast{position:fixed;bottom:20px;inset-inline-start:50%;transform:translateX(50%) translateY(80px);background:var(--navy);color:#fff;font-weight:800;border-radius:12px;padding:12px 22px;box-shadow:var(--shadow);transition:transform .3s ease;z-index:50;font-size:.95rem}
+  [dir="rtl"] .toast{transform:translateX(50%) translateY(80px)}
+  .toast.show{transform:translateX(50%) translateY(0)}
+  footer{margin-top:40px;color:var(--muted);font-size:.85rem;text-align:center}
+
+  /* ---------- Report export dialog ---------- */
+  .export-overlay{position:fixed;inset:0;background:rgba(10,22,36,.62);z-index:80;display:none;align-items:flex-end;justify-content:center;padding:0}
+  .export-overlay.open{display:flex}
+  @media(min-width:700px){.export-overlay{align-items:center;padding:20px}}
+  .export-box{background:var(--surface);color:var(--ink);width:100%;max-width:640px;max-height:92vh;overflow:auto;border-radius:18px 18px 0 0;padding:22px 20px calc(20px + env(safe-area-inset-bottom));box-shadow:var(--shadow)}
+  @media(min-width:700px){.export-box{border-radius:18px}}
+  .export-box h3{margin:0 0 6px;font-size:1.2rem;font-weight:900}
+  .export-box p{margin:0 0 14px;color:var(--muted);font-size:.92rem}
+  .export-box textarea{width:100%;min-height:190px;border:1px solid var(--line);border-radius:10px;background:var(--surface2);color:var(--ink);padding:10px 12px;font-family:ui-monospace,Menlo,Consolas,monospace;font-size:.78rem;line-height:1.6;resize:vertical}
+  .export-actions{display:flex;flex-wrap:wrap;gap:10px;margin-top:14px}
+  .export-actions .btn{flex:1;justify-content:center;min-width:150px}
+  .btn-navy{background:var(--navy);color:#fff}
+  .btn-navy:hover{background:var(--navy2)}
+  .btn-line{background:var(--surface);color:var(--ink);border-color:var(--line)}
+  .btn-line:hover{background:var(--surface2)}
+  @media print{ .actions,.filters,.del-btn,.add-form,.toast,.export-overlay{display:none!important} body{background:#fff} }
+</style>
+</head>
+<body>
+
+<header class="top">
+  <div class="top-in">
+    <div class="top-row">
+      <div class="brand">
+        <small>Prime Zone &nbsp;•&nbsp; تقرير الإدارة العليا</small>
+        <h1>تقييم أداء فرق المبيعات الشهري</h1>
+        <p>لوحة واحدة أمام الـ CEO لاختيار أفضل موظف، وأفضل تيم ليدر، وصاحب أعلى إجمالي إيداعات — بناءً على التواصل والاهتمام والإيداعات والانضباط.</p>
+      </div>
+      <div class="month-box">
+        <label for="monthInput">شهر التقييم</label>
+        <input type="month" id="monthInput" value="2026-11">
+      </div>
+    </div>
+    <div class="actions">
+      <button class="btn btn-gold" id="copyBtn" type="button">
+        <svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2"><rect x="9" y="9" width="12" height="12" rx="2"/><path d="M5 15V5a2 2 0 0 1 2-2h10"/></svg>
+        نسخ ملخص الـ CEO
+      </button>
+      <button class="btn btn-ghost" id="csvBtn" type="button">
+        <svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2"><path d="M12 3v12m0 0l-4-4m4 4l4-4M4 21h16"/></svg>
+        تنزيل التقرير Excel ‏(CSV)
+      </button>
+      <button class="btn btn-ghost" id="toggleAddBtn" type="button">
+        <svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2"><path d="M12 5v14M5 12h14"/></svg>
+        إضافة موظف
+      </button>
+    </div>
+  </div>
+</header>
+
+<div class="wrap">
+
+  <div class="demo-note">الأرقام المعروضة الآن <b>مثال جاهز للتجربة</b> لتوضيح طريقة الحساب — استبدلها ببيانات الشهر الفعلية من جدول التقييم بالأسفل قبل العرض على الـ CEO، وستتحدث كل النتائج والفائزين فورًا.</div>
+
+  <!-- KPIs -->
+  <div class="kpis" id="kpis"></div>
+
+  <!-- Winners -->
+  <section aria-labelledby="winnersH">
+    <div class="sec-head">
+      <h2 id="winnersH">🏆 أبطال الشهر</h2>
+      <p>يتم اختيارهم تلقائيًا من الأرقام المدخلة بالأسفل — أي تعديل يحدّث النتائج فورًا.</p>
+    </div>
+    <div class="podium" id="podium"></div>
+  </section>
+
+  <!-- Team battle -->
+  <section aria-labelledby="battleH">
+    <div class="sec-head">
+      <h2 id="battleH">مواجهة الفريقين</h2>
+      <p>مقارنة مباشرة بين الفريقين في كل معيار — الشريط الأطول هو الأفضل في هذا المعيار.</p>
+    </div>
+    <div class="battle" id="battle"></div>
+  </section>
+
+  <!-- Leaders -->
+  <section aria-labelledby="leadersH">
+    <div class="sec-head">
+      <h2 id="leadersH">تقييم التيم ليدر</h2>
+      <p>نتيجة القيادة مبنية على أداء الفريق ككل: الإيداعات، المهتمين، متوسط نقاط الأعضاء، وانضباط الفريق.</p>
+    </div>
+    <div class="leader-grid" id="leaderGrid"></div>
+  </section>
+
+  <!-- Employees table -->
+  <section aria-labelledby="tableH">
+    <div class="sec-head">
+      <h2 id="tableH">تقييم الموظفين بالتفصيل</h2>
+      <div class="filters" role="group" aria-label="تصفية حسب الفريق">
+        <button class="chip" type="button" data-filter="all" aria-pressed="true">كل الفرق</button>
+        <button class="chip" type="button" data-filter="walaa" aria-pressed="false">فريق ولاء</button>
+        <button class="chip" type="button" data-filter="reem" aria-pressed="false">فريق ريم</button>
+      </div>
+    </div>
+    <p style="color:var(--muted);margin:-6px 0 14px;font-size:.92rem">عدّل أي رقم داخل الجدول وستُعاد حسابات النقاط والترتيب والفائزين لحظيًا. «افتعال المشاكل» وأيام الغياب معياران سلبيان يُخصمان من النتيجة.</p>
+    <div class="table-card">
+      <div class="t-grid t-head" aria-hidden="true">
+        <span>#</span><span>الموظف</span><span>الفريق</span>
+        <span>عملاء التواصل</span><span>المهتمون</span><span>عدد الإيداعات</span><span>قيمة الإيداعات ($)</span>
+        <span>افتعال مشاكل</span><span>أيام غياب</span>
+        <span>التحويل %</span><span>النقاط</span><span>التقييم</span><span></span>
+      </div>
+      <div id="empBody"></div>
+    </div>
+
+    <form class="add-form" id="addForm">
+      <h3>إضافة موظف جديد للتقييم</h3>
+      <div class="form-row">
+        <input type="text" id="newName" placeholder="اسم الموظف" required aria-label="اسم الموظف">
+        <select id="newTeam" aria-label="الفريق">
+          <option value="walaa">فريق ولاء</option>
+          <option value="reem">فريق ريم</option>
+        </select>
+        <button class="btn btn-teal" type="submit">إضافة للقائمة</button>
+      </div>
+      <p style="color:var(--muted);font-size:.88rem;margin:10px 0 0">بعد الإضافة، املأ أرقامه من الجدول بالأعلى وسيُحسب تقييمه تلقائيًا.</p>
+    </form>
+  </section>
+
+  <!-- Ranking -->
+  <section aria-labelledby="rankH">
+    <div class="sec-head">
+      <h2 id="rankH">الترتيب العام للشهر</h2>
+      <p>مرتّب بالنقاط النهائية بعد خصم الغياب والمشاكل.</p>
+    </div>
+    <div class="rank-list" id="rankList"></div>
+  </section>
+
+  <!-- Method -->
+  <section aria-labelledby="methodH">
+    <div class="method">
+      <h3 id="methodH">كيف تُحسب النقاط؟ — معايير معلنة وثابتة طوال العام</h3>
+      <div class="weights">
+        <div class="weight"><span>قيمة الإيداعات (الأهم ماليًا)</span><b>35 نقطة</b></div>
+        <div class="weight"><span>عدد الإيداعات</span><b>20 نقطة</b></div>
+        <div class="weight"><span>عدد العملاء المهتمين</span><b>20 نقطة</b></div>
+        <div class="weight"><span>عدد عملاء التواصل</span><b>15 نقطة</b></div>
+        <div class="weight"><span>معدل التحويل (مهتمون ÷ تواصل)</span><b>10 نقاط</b></div>
+        <div class="weight neg"><span>خصم: كل واقعة افتعال مشكلة</span><b>−5 نقاط</b></div>
+        <div class="weight neg"><span>خصم: كل يوم غياب</span><b>−3 نقاط</b></div>
+        <div class="weight"><span>تقييم التيم ليدر</span><b>من نتائج فريقه</b></div>
+      </div>
+      <p class="note">كل معيار إيجابي يُحسب كنسبة من أفضل أداء في الشهر نفسه، حتى تكون المنافسة عادلة بين الشهور المختلفة. نتيجة التيم ليدر: قيمة إيداعات الفريق 35٪ + عدد إيداعاته 20٪ + متوسط نقاط أعضائه 20٪ + مهتمو الفريق 15٪ + انضباط الفريق (غياب ومشاكل أقل) 10٪.</p>
+    </div>
+  </section>
+
+  <footer>تقرير شهري داخلي — Prime Zone • تُراجع الأرقام مع تقارير فريق المبيعات قبل العرض النهائي.</footer>
+</div>
+
+<!-- Report export dialog: guaranteed fallback when the browser/webview blocks the file download -->
+<div class="export-overlay" id="exportOverlay" role="dialog" aria-modal="true" aria-labelledby="exportTitle">
+  <div class="export-box">
+    <h3 id="exportTitle">تقرير الشهر جاهز للتنزيل</h3>
+    <p>لو الملف منزلش تلقائيًا على جهازك (بعض المتصفحات والتطبيقات بتحجب التنزيل من داخل الصفحات)، انسخ محتوى التقرير من هنا والصقه في Excel أو Google Sheets — هيتوزع على الأعمدة بنفس ترتيب الجدول — أو جرّب زر التنزيل مرة تانية.</p>
+    <textarea id="exportText" readonly dir="ltr" aria-label="محتوى التقرير بصيغة CSV"></textarea>
+    <div class="export-actions">
+      <button class="btn btn-gold" id="exportDownloadBtn" type="button">
+        <svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2"><path d="M12 3v12m0 0l-4-4m4 4l4-4M4 21h16"/></svg>
+        تنزيل الملف على الجهاز
+      </button>
+      <button class="btn btn-navy" id="exportCopyBtn" type="button">
+        <svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2"><rect x="9" y="9" width="12" height="12" rx="2"/><path d="M5 15V5a2 2 0 0 1 2-2h10"/></svg>
+        نسخ التقرير
+      </button>
+      <button class="btn btn-line" id="exportCloseBtn" type="button">إغلاق</button>
+    </div>
+  </div>
+</div>
+
+<div class="toast" id="toast" role="status"></div>
+
+<script>
+(function(){
+  "use strict";
+  var TEAMS = {
+    walaa: { name: "فريق ولاء", leader: "ولاء" },
+    reem:  { name: "فريق ريم",  leader: "ريم" }
+  };
+  var seq = 100;
+  var employees = [
+    { id: 1, name: "يارا بسام",   team: "walaa", contacts: 5768, interested: 183, depCount: 14, depValue: 285000, problems: 0, absence: 1 },
+    { id: 2, name: "أمير حكيم",   team: "walaa", contacts: 4120, interested: 186, depCount: 17, depValue: 340000, problems: 1, absence: 0 },
+    { id: 3, name: "أسماء بشار",  team: "walaa", contacts: 3380, interested: 121, depCount: 9,  depValue: 165000, problems: 0, absence: 2 },
+    { id: 4, name: "إسراء",       team: "reem",  contacts: 3950, interested: 142, depCount: 12, depValue: 230000, problems: 1, absence: 1 },
+    { id: 5, name: "جودي",        team: "reem",  contacts: 2870, interested: 98,  depCount: 8,  depValue: 142000, problems: 2, absence: 3 },
+    { id: 6, name: "ندى",         team: "reem",  contacts: 3210, interested: 115, depCount: 10, depValue: 198000, problems: 0, absence: 0 }
+  ];
+  var filter = "all";
+
+  function fmt(n){ return Math.round(n).toLocaleString("en-US"); }
+  function money(n){ return fmt(n) + " $"; }
+  function esc(s){ return String(s).replace(/[&<>"']/g, function(c){ return {"&":"&amp;","<":"&lt;",">":"&gt;",'"':"&quot;","'":"&#39;"}[c]; }); }
+  function ratio(v, max){ return max > 0 ? v / max : 0; }
+  function clamp(v, a, b){ return Math.max(a, Math.min(b, v)); }
+
+  function compute(){
+    var maxC=0, maxI=0, maxDC=0, maxDV=0, maxConv=0;
+    employees.forEach(function(e){
+      e.conv = e.contacts > 0 ? (e.interested / e.contacts) * 100 : 0;
+      maxC = Math.max(maxC, e.contacts); maxI = Math.max(maxI, e.interested);
+      maxDC = Math.max(maxDC, e.depCount); maxDV = Math.max(maxDV, e.depValue);
+      maxConv = Math.max(maxConv, e.conv);
+    });
+    employees.forEach(function(e){
+      var positive = 15*ratio(e.contacts, maxC) + 20*ratio(e.interested, maxI) +
+                     20*ratio(e.depCount, maxDC) + 35*ratio(e.depValue, maxDV) +
+                     10*ratio(e.conv, maxConv);
+      e.penalty = e.problems*5 + e.absence*3;
+      e.score = clamp(positive - e.penalty, 0, 100);
+    });
+    var sorted = employees.slice().sort(function(a,b){ return b.score - a.score || b.depValue - a.depValue; });
+    sorted.forEach(function(e, i){ e.rank = i + 1; });
+
+    // Teams
+    var teams = {};
+    Object.keys(TEAMS).forEach(function(key){
+      var members = employees.filter(function(e){ return e.team === key; });
+      var t = { key: key, members: members,
+        contacts: 0, interested: 0, depCount: 0, depValue: 0, problems: 0, absence: 0, scoreSum: 0 };
+      members.forEach(function(e){
+        t.contacts += e.contacts; t.interested += e.interested; t.depCount += e.depCount;
+        t.depValue += e.depValue; t.problems += e.problems; t.absence += e.absence; t.scoreSum += e.score;
+      });
+      t.avgScore = members.length ? t.scoreSum / members.length : 0;
+      t.conv = t.contacts > 0 ? (t.interested / t.contacts) * 100 : 0;
+      t.penalty = t.problems*5 + t.absence*3;
+      teams[key] = t;
+    });
+    var tArr = Object.keys(teams).map(function(k){ return teams[k]; });
+    var mDV = Math.max.apply(null, tArr.map(function(t){ return t.depValue; }).concat([0]));
+    var mDC = Math.max.apply(null, tArr.map(function(t){ return t.depCount; }).concat([0]));
+    var mI  = Math.max.apply(null, tArr.map(function(t){ return t.interested; }).concat([0]));
+    var mAvg= Math.max.apply(null, tArr.map(function(t){ return t.avgScore; }).concat([0]));
+    var mPen= Math.max.apply(null, tArr.map(function(t){ return t.penalty; }).concat([0]));
+    tArr.forEach(function(t){
+      var discipline = mPen === 0 ? 10 : 10 * (1 - t.penalty / (mPen * 2));
+      t.leaderScore = clamp(
+        35*ratio(t.depValue, mDV) + 20*ratio(t.depCount, mDC) +
+        15*ratio(t.interested, mI) + 20*ratio(t.avgScore, mAvg) + discipline, 0, 100);
+      t.disciplinePts = discipline;
+    });
+    var bestTeam = tArr.slice().sort(function(a,b){ return b.leaderScore - a.leaderScore; })[0];
+    var topDep = employees.slice().sort(function(a,b){ return b.depValue - a.depValue; })[0];
+    return { sorted: sorted, teams: teams, best: sorted[0], topDep: topDep, bestTeam: bestTeam };
+  }
+
+  function gradeOf(score){
+    if (score >= 85) return { t: "نجم الشهر", c: "g1" };
+    if (score >= 70) return { t: "ممتاز", c: "g1" };
+    if (score >= 55) return { t: "جيد جدًا", c: "g2" };
+    if (score >= 40) return { t: "جيد — يحتاج دفعة", c: "g3" };
+    return { t: "يحتاج متابعة عاجلة", c: "g4" };
+  }
+  function pillClass(score){ return score >= 70 ? "" : (score >= 45 ? " mid" : " low"); }
+
+  var crownSvg = '<svg viewBox="0 0 24 24" fill="currentColor" width="16" height="16"><path d="M3 8l4.5 4L12 5l4.5 7L21 8l-1.6 9.2a2 2 0 0 1-2 1.8H6.6a2 2 0 0 1-2-1.8L3 8z"/></svg>';
+
+  function renderKPIs(r){
+    var tot = { c:0,i:0,dc:0,dv:0,p:0,a:0 };
+    employees.forEach(function(e){ tot.c+=e.contacts; tot.i+=e.interested; tot.dc+=e.depCount; tot.dv+=e.depValue; tot.p+=e.problems; tot.a+=e.absence; });
+    var conv = tot.c>0 ? (tot.i/tot.c*100).toFixed(2) : "0.00";
+    var cards = [
+      { l:"إجمالي عملاء التواصل", v: fmt(tot.c), s: employees.length + " موظف في فريقين" },
+      { l:"إجمالي المهتمين", v: fmt(tot.i), s:"معدل تحويل عام " + conv + "%" },
+      { l:"إجمالي عدد الإيداعات", v: fmt(tot.dc), s:"عملية إيداع هذا الشهر" },
+      { l:"إجمالي قيمة الإيداعات", v: fmt(tot.dv), s:"دولار أمريكي ($)" },
+      { l:"واقعة افتعال مشاكل", v: fmt(tot.p), s:"تُخصم 5 نقاط عن كل واقعة", neg:true },
+      { l:"إجمالي أيام الغياب", v: fmt(tot.a), s:"تُخصم 3 نقاط عن كل يوم", neg:true }
+    ];
+    document.getElementById("kpis").innerHTML = cards.map(function(k){
+      return '<div class="kpi' + (k.neg ? " neg" : "") + '"><div class="k-label">' + k.l + '</div><div class="k-value">' + k.v + '</div><div class="k-sub">' + k.s + '</div></div>';
+    }).join("");
+  }
+
+  function renderPodium(r){
+    if (!r.best) { document.getElementById("podium").innerHTML = ""; return; }
+    var b = r.best, td = r.topDep, bt = r.bestTeam;
+    var penParts = [];
+    if (b.problems > 0) penParts.push(b.problems + " واقعة مشاكل × 5 = " + (b.problems*5));
+    if (b.absence > 0) penParts.push(b.absence + " يوم غياب × 3 = " + (b.absence*3));
+    var penText = b.penalty === 0
+      ? "دون أي خصم — لا غياب ولا وقائع مشاكل هذا الشهر."
+      : "بعد خصم " + b.penalty + " نقطة (" + penParts.join(" + ") + ").";
+    var cards = [
+      { tag:"أفضل موظف في الشهر", name:b.name, team:TEAMS[b.team].name + " — بقيادة " + TEAMS[b.team].leader,
+        stat:'النقاط النهائية: <b>' + b.score.toFixed(1) + ' / 100</b>',
+        why:"الأعلى في التقييم الشامل: إيداعات ومهتمون وتواصل، " + penText },
+      { tag:"أعلى إجمالي إيداعات", name:td.name, team:TEAMS[td.team].name + " — بقيادة " + TEAMS[td.team].leader,
+        stat:'إجمالي الإيداعات: <b>' + money(td.depValue) + '</b> من ' + td.depCount + ' عملية',
+        why:"صاحب أكبر قيمة إيداعات في الشهر — المعيار الأهم ماليًا للشركة بوزن 35 نقطة." },
+      { tag:"أفضل تيم ليدر", name:TEAMS[bt.key].leader, team:TEAMS[bt.key].name + " — " + bt.members.length + " أعضاء",
+        stat:'نقاط القيادة: <b>' + bt.leaderScore.toFixed(1) + ' / 100</b>',
+        why:"فريقه حقق " + money(bt.depValue) + " إيداعات بمتوسط نقاط " + bt.avgScore.toFixed(1) + " للعضو." }
+    ];
+    document.getElementById("podium").innerHTML = cards.map(function(c){
+      return '<article class="win-card"><span class="win-tag">' + crownSvg + esc(c.tag) + '</span>' +
+        '<div class="win-name">' + esc(c.name) + '</div><div class="win-team">' + esc(c.team) + '</div>' +
+        '<div class="win-stat">' + c.stat + '</div><p class="win-why">' + esc(c.why) + '</p></article>';
+    }).join("");
+  }
+
+  function barRow(label, valText, pct, cls){
+    return '<div class="metric"><div class="m-row"><span>' + label + '</span><span>' + valText + '</span></div>' +
+      '<div class="bar ' + (cls||"") + '"><i style="width:' + clamp(pct,0,100) + '%"></i></div></div>';
+  }
+
+  function renderBattle(r){
+    var keys = Object.keys(TEAMS);
+    var maxes = { contacts:0, interested:0, depCount:0, depValue:0 };
+    keys.forEach(function(k){ var t=r.teams[k];
+      maxes.contacts=Math.max(maxes.contacts,t.contacts); maxes.interested=Math.max(maxes.interested,t.interested);
+      maxes.depCount=Math.max(maxes.depCount,t.depCount); maxes.depValue=Math.max(maxes.depValue,t.depValue); });
+    document.getElementById("battle").innerHTML = keys.map(function(k){
+      var t = r.teams[k], isWin = r.bestTeam && r.bestTeam.key === k;
+      return '<article class="team-card' + (isWin ? " winner" : "") + '">' +
+        '<div class="team-head"><div><h3>' + TEAMS[k].name + '</h3><div class="leader">التيم ليدر: ' + TEAMS[k].leader + ' • ' + t.members.length + ' أعضاء</div></div>' +
+        (isWin ? '<span class="badge-win">الفريق الفائز هذا الشهر</span>' : '') + '</div>' +
+        '<div class="team-total">إجمالي قيمة الإيداعات<b>' + money(t.depValue) + '</b></div>' +
+        barRow("قيمة الإيداعات", fmt(t.depValue), ratio(t.depValue, maxes.depValue)*100, "gold") +
+        barRow("عدد الإيداعات", fmt(t.depCount), ratio(t.depCount, maxes.depCount)*100) +
+        barRow("العملاء المهتمون", fmt(t.interested), ratio(t.interested, maxes.interested)*100) +
+        barRow("عملاء التواصل", fmt(t.contacts), ratio(t.contacts, maxes.contacts)*100) +
+        '<div class="team-foot"><span>معدل التحويل: <b>' + t.conv.toFixed(2) + '%</b></span>' +
+        '<span>غياب: <b>' + t.absence + ' يوم</b></span><span>مشاكل: <b>' + t.problems + '</b></span>' +
+        '<span>متوسط نقاط العضو: <b>' + t.avgScore.toFixed(1) + '</b></span></div></article>';
+    }).join("");
+  }
+
+  function renderLeaders(r){
+    document.getElementById("leaderGrid").innerHTML = Object.keys(TEAMS).map(function(k){
+      var t = r.teams[k];
+      var maxDV = Math.max.apply(null, Object.keys(r.teams).map(function(x){ return r.teams[x].depValue; }).concat([0]));
+      var maxAvg = Math.max.apply(null, Object.keys(r.teams).map(function(x){ return r.teams[x].avgScore; }).concat([0]));
+      var isBest = r.bestTeam && r.bestTeam.key === k;
+      var verdict = isBest
+        ? { cls:"good", txt:"الأفضل هذا الشهر — قيادة متوازنة بين النتائج المالية وانضباط الفريق." }
+        : { cls:"mid", txt:"الثاني هذا الشهر — الفارق يأتي من قيمة الإيداعات ومتوسط نقاط الأعضاء، وراجع أسباب الغياب والمشاكل في الفريق." };
+      return '<article class="leader-card"><div class="leader-top"><div><h3>' + TEAMS[k].leader + '</h3>' +
+        '<div style="color:var(--muted);font-weight:700;font-size:.9rem">' + TEAMS[k].name + (isBest ? ' • أفضل تيم ليدر 🏆' : '') + '</div></div>' +
+        '<div class="score-ring" style="--p:' + t.leaderScore.toFixed(0) + '"><div class="in"><div><b>' + t.leaderScore.toFixed(1) + '</b><small>نقطة قيادة</small></div></div></div></div>' +
+        '<div class="breakdown">' +
+        barRow("قيمة إيداعات الفريق — 35٪", money(t.depValue), ratio(t.depValue, maxDV)*100, "gold") +
+        barRow("متوسط نقاط الأعضاء — 20٪", t.avgScore.toFixed(1), ratio(t.avgScore, maxAvg)*100) +
+        barRow("انضباط الفريق (غياب/مشاكل أقل) — 10٪", t.absence + " يوم غياب • " + t.problems + " مشكلة", t.disciplinePts*10) +
+        '</div><div class="verdict ' + verdict.cls + '">' + verdict.txt + '</div></article>';
+    }).join("");
+  }
+
+  function numInput(e, field, label){
+    return '<div class="f"><label>' + label + '</label><input type="number" min="0" step="1" value="' + e[field] + '" data-id="' + e.id + '" data-field="' + field + '" aria-label="' + label + ' — ' + esc(e.name) + '"></div>';
+  }
+
+  function renderTable(r){
+    var rows = r.sorted.filter(function(e){ return filter === "all" || e.team === filter; });
+    document.getElementById("empBody").innerHTML = rows.map(function(e){
+      var g = gradeOf(e.score);
+      return '<div class="t-grid t-row' + (e.rank === 1 ? ' top-row' : '') + '">' +
+        '<div class="f rank-f"><label>الترتيب</label><span class="rank-num">' + e.rank + '</span></div>' +
+        '<div class="f"><label>الموظف</label><input type="text" value="' + esc(e.name) + '" data-id="' + e.id + '" data-field="name" aria-label="اسم الموظف"></div>' +
+        '<div class="f"><label>الفريق</label><select data-id="' + e.id + '" data-field="team" aria-label="الفريق">' +
+          '<option value="walaa"' + (e.team==="walaa"?" selected":"") + '>فريق ولاء</option>' +
+          '<option value="reem"' + (e.team==="reem"?" selected":"") + '>فريق ريم</option></select></div>' +
+        numInput(e, "contacts", "عملاء التواصل") +
+        numInput(e, "interested", "المهتمون") +
+        numInput(e, "depCount", "عدد الإيداعات") +
+        numInput(e, "depValue", "قيمة الإيداعات") +
+        numInput(e, "problems", "افتعال مشاكل") +
+        numInput(e, "absence", "أيام غياب") +
+        '<div class="f"><label>التحويل %</label><span class="calc" data-calc="conv-' + e.id + '">' + e.conv.toFixed(2) + '%</span></div>' +
+        '<div class="f"><label>النقاط</label><span class="score-pill' + pillClass(e.score) + '" data-calc="score-' + e.id + '">' + e.score.toFixed(1) + '</span></div>' +
+        '<div class="f"><label>التقييم</label><span class="grade ' + g.c + '" data-calc="grade-' + e.id + '">' + g.t + '</span></div>' +
+        '<div class="f del-f"><button class="del-btn" type="button" data-del="' + e.id + '" aria-label="حذف ' + esc(e.name) + '"><svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2"><path d="M4 7h16M9 7V5a1 1 0 0 1 1-1h4a1 1 0 0 1 1 1v2m-9 0l1 13h10l1-13"/></svg></button></div>' +
+        '</div>';
+    }).join("") || '<div class="empty-row">لا يوجد موظفون في هذا الفريق بعد — أضف موظفًا من زر «إضافة موظف».</div>';
+  }
+
+  // Live in-place refresh while typing: update calculated cells + all sections except the grid itself
+  function refreshCalcs(r){
+    r.sorted.forEach(function(e){
+      var c = document.querySelector('[data-calc="conv-' + e.id + '"]');
+      if (c) c.textContent = e.conv.toFixed(2) + '%';
+      var s = document.querySelector('[data-calc="score-' + e.id + '"]');
+      if (s) { s.textContent = e.score.toFixed(1); s.className = 'score-pill' + pillClass(e.score); }
+      var g = document.querySelector('[data-calc="grade-' + e.id + '"]');
+      if (g) { var gr = gradeOf(e.score); g.textContent = gr.t; g.className = 'grade ' + gr.c; }
+    });
+    renderKPIs(r); renderPodium(r); renderBattle(r); renderLeaders(r); renderRanking(r);
+  }
+
+  function renderRanking(r){
+    document.getElementById("rankList").innerHTML = r.sorted.map(function(e){
+      return '<div class="rank-item' + (e.rank===1 ? " first" : "") + '">' +
+        '<div class="medal">' + e.rank + '</div>' +
+        '<div class="rank-main"><div class="r-name">' + esc(e.name) + (e.rank===1 ? ' — نجم الشهر' : '') + '</div>' +
+        '<div class="r-meta">' + TEAMS[e.team].name + ' • إيداعات ' + money(e.depValue) + ' • مهتمون ' + fmt(e.interested) + ' • تحويل ' + e.conv.toFixed(2) + '%</div></div>' +
+        '<div class="rank-score"><b>' + e.score.toFixed(1) + '</b><small>نقطة</small></div>' +
+        '<div class="bar rank-bar' + (e.rank===1 ? " gold" : "") + '"><i style="width:' + e.score + '%"></i></div></div>';
+    }).join("");
+  }
+
+  function renderAll(){
+    var r = compute();
+    renderKPIs(r); renderPodium(r); renderBattle(r); renderLeaders(r); renderTable(r); renderRanking(r);
+    return r;
+  }
+
+  // Live update while typing (no grid rebuild, so the field keeps focus); full re-sort happens on 'change'
+  document.getElementById("empBody").addEventListener("input", function(ev){
+    var el = ev.target;
+    var id = parseInt(el.getAttribute("data-id"), 10);
+    var field = el.getAttribute("data-field");
+    if (!id || !field || field === "name" || field === "team") return;
+    var emp = employees.filter(function(e){ return e.id === id; })[0];
+    if (!emp) return;
+    emp[field] = Math.max(0, parseFloat(el.value) || 0);
+    refreshCalcs(compute());
+  });
+
+  // Editing (event delegation keeps inputs working after re-render, but re-render on 'change' not 'input' to avoid losing focus)
+  document.getElementById("empBody").addEventListener("change", function(ev){
+    var el = ev.target;
+    var id = parseInt(el.getAttribute("data-id"), 10);
+    var field = el.getAttribute("data-field");
+    if (!id || !field) {
+      var del = el.closest ? el.closest("[data-del]") : null;
+      if (del) removeEmp(parseInt(del.getAttribute("data-del"), 10));
+      return;
+    }
+    var emp = employees.filter(function(e){ return e.id === id; })[0];
+    if (!emp) return;
+    if (field === "name") emp.name = el.value.trim() || emp.name;
+    else if (field === "team") emp.team = el.value;
+    else emp[field] = Math.max(0, parseFloat(el.value) || 0);
+    renderAll();
+  });
+  document.getElementById("empBody").addEventListener("click", function(ev){
+    var btn = ev.target.closest ? ev.target.closest("[data-del]") : null;
+    if (btn) removeEmp(parseInt(btn.getAttribute("data-del"), 10));
+  });
+  function removeEmp(id){
+    employees = employees.filter(function(e){ return e.id !== id; });
+    renderAll(); toast("تم حذف الموظف من قائمة التقييم");
+  }
+
+  // Filters
+  var chips = document.querySelectorAll(".chip");
+  chips.forEach(function(chip){
+    chip.addEventListener("click", function(){
+      filter = chip.getAttribute("data-filter");
+      chips.forEach(function(c){ c.setAttribute("aria-pressed", c === chip ? "true" : "false"); });
+      renderAll();
+    });
+  });
+
+  // Add employee
+  var addForm = document.getElementById("addForm");
+  document.getElementById("toggleAddBtn").addEventListener("click", function(){
+    addForm.classList.toggle("open");
+    if (addForm.classList.contains("open")) document.getElementById("newName").focus();
+  });
+  addForm.addEventListener("submit", function(ev){
+    ev.preventDefault();
+    var name = document.getElementById("newName").value.trim();
+    if (!name) return;
+    employees.push({ id: ++seq, name: name, team: document.getElementById("newTeam").value,
+      contacts: 0, interested: 0, depCount: 0, depValue: 0, problems: 0, absence: 0 });
+    document.getElementById("newName").value = "";
+    renderAll(); toast("تمت إضافة " + name + " — املأ أرقامه من الجدول");
+  });
+
+  function monthLabel(){
+    var v = document.getElementById("monthInput").value;
+    if (!v) return "";
+    var parts = v.split("-");
+    var months = ["يناير","فبراير","مارس","أبريل","مايو","يونيو","يوليو","أغسطس","سبتمبر","أكتوبر","نوفمبر","ديسمبر"];
+    return months[parseInt(parts[1],10)-1] + " " + parts[0];
+  }
+  document.getElementById("monthInput").addEventListener("change", function(){ toast("تم التبديل إلى تقييم " + monthLabel()); });
+
+  // Toast
+  var toastTimer = null;
+  function toast(msg){
+    var t = document.getElementById("toast");
+    t.textContent = msg; t.classList.add("show");
+    clearTimeout(toastTimer);
+    toastTimer = setTimeout(function(){ t.classList.remove("show"); }, 2600);
+  }
+
+  // CEO summary copy
+  document.getElementById("copyBtn").addEventListener("click", function(){
+    var r = compute();
+    if (!r.best) return;
+    var lines = [
+      "تقييم فرق المبيعات — " + monthLabel(),
+      "• أفضل موظف: " + r.best.name + " (" + TEAMS[r.best.team].name + ") — " + r.best.score.toFixed(1) + " نقطة",
+      "• أعلى إجمالي إيداعات: " + r.topDep.name + " — " + money(r.topDep.depValue) + " من " + r.topDep.depCount + " عملية",
+      "• أفضل تيم ليدر: " + TEAMS[r.bestTeam.key].leader + " (" + TEAMS[r.bestTeam.key].name + ") — " + r.bestTeam.leaderScore.toFixed(1) + " نقطة قيادة",
+      "• إجمالي إيداعات الشهر: " + money(employees.reduce(function(s,e){ return s+e.depValue; },0))
+    ];
+    var text = lines.join("\n");
+    function done(){ toast("تم نسخ ملخص الـ CEO — الصقه في أي مكان"); }
+    if (navigator.clipboard && navigator.clipboard.writeText) {
+      navigator.clipboard.writeText(text).then(done, function(){ fallback(); });
+    } else fallback();
+    function fallback(){
+      var ta = document.createElement("textarea");
+      ta.value = text; document.body.appendChild(ta); ta.select();
+      try { document.execCommand("copy"); done(); } catch(e){ toast("تعذّر النسخ التلقائي"); }
+      document.body.removeChild(ta);
+    }
+  });
+
+  // CSV export. NOTE: this page runs inside an app webview (sandboxed iframe) where
+  // programmatic downloads are often silently blocked, so the download click also
+  // opens an export dialog with the full report text + a copy button as a
+  // guaranteed way to get the report off the page.
+  var pendingCsv = "", pendingFilename = "";
+  function buildCsv(){
+    var r = compute();
+    var head = ["الترتيب","الموظف","الفريق","التيم ليدر","عملاء التواصل","المهتمون","معدل التحويل %","عدد الإيداعات","قيمة الإيداعات ($)","افتعال مشاكل","أيام غياب","النقاط","التقييم"];
+    var rows = r.sorted.map(function(e){
+      return [e.rank, e.name, TEAMS[e.team].name, TEAMS[e.team].leader, e.contacts, e.interested, e.conv.toFixed(2), e.depCount, e.depValue, e.problems, e.absence, e.score.toFixed(1), gradeOf(e.score).t];
+    });
+    return "﻿" + [head].concat(rows).map(function(row){
+      return row.map(function(c){ return '"' + String(c).replace(/"/g,'""') + '"'; }).join(",");
+    }).join("\r\n");
+  }
+  function tryDownload(){
+    if (!pendingCsv) return;
+    try {
+      var blob = new Blob([pendingCsv], { type: "text/csv;charset=utf-8" });
+      var url = URL.createObjectURL(blob);
+      var a = document.createElement("a");
+      a.href = url;
+      a.download = pendingFilename;
+      a.rel = "noopener";
+      a.style.display = "none";
+      document.body.appendChild(a);
+      a.click();
+      setTimeout(function(){
+        document.body.removeChild(a);
+        URL.revokeObjectURL(url);
+      }, 4000);
+    } catch (err) { /* dialog copy fallback below covers this */ }
+  }
+  var exportOverlay = document.getElementById("exportOverlay");
+  document.getElementById("csvBtn").addEventListener("click", function(){
+    pendingCsv = buildCsv();
+    pendingFilename = "sales-evaluation-" + (document.getElementById("monthInput").value || "month") + ".csv";
+    document.getElementById("exportText").value = pendingCsv;
+    tryDownload();
+    exportOverlay.classList.add("open");
+  });
+  document.getElementById("exportDownloadBtn").addEventListener("click", function(){
+    tryDownload();
+    toast("بدأ تنزيل الملف — لو منزلش، انسخ التقرير من المربع بالأعلى");
+  });
+  document.getElementById("exportCopyBtn").addEventListener("click", function(){
+    var ta = document.getElementById("exportText");
+    function done(){ toast("تم نسخ التقرير — الصقه في Excel أو Google Sheets"); }
+    if (navigator.clipboard && navigator.clipboard.writeText) {
+      navigator.clipboard.writeText(ta.value).then(done, function(){ fallbackCopy(); });
+    } else fallbackCopy();
+    function fallbackCopy(){
+      ta.focus(); ta.select();
+      try { document.execCommand("copy"); done(); } catch(e){ toast("حدّد النص في المربع وانسخه يدويًا"); }
+    }
+  });
+  document.getElementById("exportCloseBtn").addEventListener("click", function(){
+    exportOverlay.classList.remove("open");
+  });
+  exportOverlay.addEventListener("click", function(ev){
+    if (ev.target === exportOverlay) exportOverlay.classList.remove("open");
+  });
+  document.addEventListener("keydown", function(ev){
+    if (ev.key === "Escape") exportOverlay.classList.remove("open");
+  });
+
+  renderAll();
+})();
+</script>
+</body>
+</html>
