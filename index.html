@@ -380,7 +380,7 @@
 <div class="export-overlay" id="exportOverlay" role="dialog" aria-modal="true" aria-labelledby="exportTitle">
   <div class="export-box">
     <h3 id="exportTitle">صورة الداشبورد جاهزة للتنزيل</h3>
-    <p>الصورة دي نسخة مطابقة للداشبورد اللي شايفه دلوقتي — نفس الألوان والكروت والجداول والترتيب — من غير أزرار التعديل والحذف. دوس «تنزيل الصورة» لحفظها PNG بجودة عالية. ولو التنزيل ما بدأش (بعض التطبيقات بتحجب التنزيل من داخل الصفحات)، دوس «فتح الصورة في نافذة جديدة» واحفظها من هناك بالضغط المطوّل أو زر الحفظ.</p>
+    <p>الصورة دي نسخة مطابقة للداشبورد كاملة — من الهيدر لآخر قسم، بنفس الألوان والكروت والجداول والترتيب — من غير أزرار التعديل والحذف. التنزيل بيبدأ تلقائيًا أول ما الصورة تجهز، ولو ما بدأش دوس «تنزيل الصورة PNG» لحفظها بجودة عالية. ولو التنزيل ما اشتغلش (بعض التطبيقات بتحجب التنزيل من داخل الصفحات)، دوس «فتح الصورة في نافذة جديدة» واحفظها من هناك بالضغط المطوّل أو زر الحفظ.</p>
     <div class="export-loading" id="exportLoading">جارٍ تجهيز صورة الداشبورد بنفس الشكل… لحظات</div>
     <div class="export-preview-wrap" id="exportPreviewWrap" style="display:none">
       <img id="exportPreviewImg" alt="معاينة صورة الداشبورد كما ستُنزَّل">
@@ -839,6 +839,34 @@
     } catch (e) { return ""; }
   }
 
+  // html2canvas is loaded from a CDN; if the copy in <head> failed (blocked
+  // CDN, flaky network), retry on demand from mirror CDNs so the image
+  // export never dies just because one host was unreachable.
+  function loadH2CScript(url){
+    return new Promise(function(resolve){
+      var s = document.createElement("script");
+      s.src = url; s.async = true;
+      s.onload = function(){ resolve(typeof window.html2canvas === "function"); };
+      s.onerror = function(){ resolve(false); };
+      document.head.appendChild(s);
+    });
+  }
+  var h2cPromise = null;
+  function ensureHtml2Canvas(){
+    if (typeof window.html2canvas === "function") return Promise.resolve(true);
+    if (!h2cPromise) {
+      var urls = [
+        "https://cdnjs.cloudflare.com/ajax/libs/html2canvas/1.4.1/html2canvas.min.js",
+        "https://cdn.jsdelivr.net/npm/html2canvas@1.4.1/dist/html2canvas.min.js",
+        "https://unpkg.com/html2canvas@1.4.1/dist/html2canvas.min.js"
+      ];
+      h2cPromise = urls.reduce(function(p, url){
+        return p.then(function(ok){ return ok ? true : loadH2CScript(url); });
+      }, Promise.resolve(false));
+    }
+    return h2cPromise;
+  }
+
   function captureDashboard(){
     if (capturing) return;
     capturing = true;
@@ -847,59 +875,78 @@
     var img = document.getElementById("exportPreviewImg");
     loading.className = "export-loading";
     loading.style.display = "block";
-    loading.textContent = "جارٍ تجهيز صورة الداشبورد بنفس الشكل… لحظات";
+    loading.textContent = "جارٍ تجهيز صورة الداشبورد كاملة بنفس الشكل… لحظات";
     wrap.style.display = "none";
-    if (typeof window.html2canvas !== "function") {
-      loading.className = "export-loading error";
-      loading.textContent = "تعذّر تحميل أداة تصوير الداشبورد — تحقّق من اتصال الإنترنت ثم أغلق النافذة وحاول مرة أخرى.";
-      capturing = false;
-      return;
-    }
-    document.body.classList.add("is-capturing");
-    var rings = [];
-    document.querySelectorAll(".score-ring").forEach(function(ring){
-      var p = parseFloat(ring.style.getPropertyValue("--p")) || 0;
-      var url = ringImage(p);
-      if (url) {
-        rings.push({ el: ring, bg: ring.style.background });
-        ring.style.background = "url(" + url + ") center / contain no-repeat";
-      }
-    });
-    var node = document.getElementById("dashboardCapture");
-    var bg = getComputedStyle(document.body).backgroundColor;
-    setTimeout(function(){
-      window.html2canvas(node, { scale: 2, useCORS: true, backgroundColor: bg, logging: false }).then(function(canvas){
-        rings.forEach(function(r){ r.el.style.background = r.bg; });
-        document.body.classList.remove("is-capturing");
-        capturing = false;
-        var fname = "sales-dashboard-" + (document.getElementById("monthInput").value || "month") + ".png";
-        function ready(url){
-          if (imgUrl && imgUrl.indexOf("blob:") === 0) URL.revokeObjectURL(imgUrl);
-          imgUrl = url;
-          img.src = url;
-          var dl = document.getElementById("exportDownloadBtn");
-          dl.setAttribute("href", url);
-          dl.setAttribute("download", fname);
-          document.getElementById("exportOpenBtn").setAttribute("href", url);
-          loading.style.display = "none";
-          wrap.style.display = "block";
-        }
-        if (canvas.toBlob) {
-          canvas.toBlob(function(blob){
-            if (blob) ready(URL.createObjectURL(blob));
-            else ready(canvas.toDataURL("image/png"));
-          }, "image/png");
-        } else {
-          ready(canvas.toDataURL("image/png"));
-        }
-      }).catch(function(){
-        rings.forEach(function(r){ r.el.style.background = r.bg; });
-        document.body.classList.remove("is-capturing");
-        capturing = false;
+    ensureHtml2Canvas().then(function(ok){
+      if (!ok) {
         loading.className = "export-loading error";
-        loading.textContent = "حدثت مشكلة أثناء تجهيز الصورة — أغلق النافذة وحاول مرة أخرى.";
+        loading.textContent = "تعذّر تحميل أداة تصوير الداشبورد — تحقّق من اتصال الإنترنت ثم أغلق النافذة وحاول مرة أخرى.";
+        capturing = false;
+        return;
+      }
+      document.body.classList.add("is-capturing");
+      var rings = [];
+      document.querySelectorAll(".score-ring").forEach(function(ring){
+        var p = parseFloat(ring.style.getPropertyValue("--p")) || 0;
+        var url = ringImage(p);
+        if (url) {
+          rings.push({ el: ring, bg: ring.style.background });
+          ring.style.background = "url(" + url + ") center / contain no-repeat";
+        }
       });
-    }, 60);
+      var node = document.getElementById("dashboardCapture");
+      var bg = getComputedStyle(document.body).backgroundColor;
+      // Capture the WHOLE dashboard from the header to the last section:
+      // hand the renderer the element's full height as its window height —
+      // with the default (viewport) height a tall dashboard can come out
+      // clipped to whatever is on screen. The scale is capped so the final
+      // canvas stays inside browser size limits instead of failing blank.
+      var fullH = Math.max(node.scrollHeight, node.offsetHeight);
+      var fullW = Math.max(node.scrollWidth, node.offsetWidth);
+      var scale = Math.min(2, 15000 / Math.max(fullH, 1), 9000 / Math.max(fullW, 1));
+      if (!(scale >= 0.5)) scale = 0.5;
+      setTimeout(function(){
+        window.html2canvas(node, {
+          scale: scale, useCORS: true, backgroundColor: bg, logging: false,
+          width: fullW, height: fullH, windowWidth: fullW, windowHeight: fullH,
+          scrollX: 0, scrollY: 0
+        }).then(function(canvas){
+          rings.forEach(function(r){ r.el.style.background = r.bg; });
+          document.body.classList.remove("is-capturing");
+          capturing = false;
+          var fname = "sales-dashboard-" + (document.getElementById("monthInput").value || "month") + ".png";
+          function ready(url){
+            if (imgUrl && imgUrl.indexOf("blob:") === 0) URL.revokeObjectURL(imgUrl);
+            imgUrl = url;
+            img.src = url;
+            var dl = document.getElementById("exportDownloadBtn");
+            dl.setAttribute("href", url);
+            dl.setAttribute("download", fname);
+            document.getElementById("exportOpenBtn").setAttribute("href", url);
+            loading.style.display = "none";
+            wrap.style.display = "block";
+            // In a regular browser this starts the download immediately; in
+            // webviews that block synthetic clicks it is silently ignored and
+            // the visible «تنزيل الصورة PNG» button does the job instead.
+            try { dl.click(); } catch (e) {}
+          }
+          if (canvas.toBlob) {
+            canvas.toBlob(function(blob){
+              if (blob) ready(URL.createObjectURL(blob));
+              else ready(canvas.toDataURL("image/png"));
+            }, "image/png");
+          } else {
+            ready(canvas.toDataURL("image/png"));
+          }
+        }).catch(function(){
+          rings.forEach(function(r){ r.el.style.background = r.bg; });
+          document.body.classList.remove("is-capturing");
+          capturing = false;
+          loading.className = "export-loading error";
+          loading.textContent = "حدثت مشكلة أثناء تجهيز الصورة — أغلق النافذة وحاول مرة أخرى.";
+        });
+      }, 60);
+    });
   }
 
   document.getElementById("downloadBtn").addEventListener("click", function(){
