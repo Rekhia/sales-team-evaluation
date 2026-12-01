@@ -53,7 +53,7 @@
   .month-box input{background:#fff;color:#14202e;border:0;border-radius:8px;padding:6px 10px;font-weight:700;min-height:2.5rem}
   @media (prefers-color-scheme: dark){ .month-box input{background:#0c141d;color:#eef3f7} }
   .actions{display:flex;flex-wrap:wrap;gap:10px;margin-top:18px}
-  .btn{border-radius:10px;border:1px solid transparent;padding:8px 18px;font-weight:800;font-size:.95rem;display:inline-flex;align-items:center;gap:8px;min-height:2.75rem}
+  .btn{border-radius:10px;border:1px solid transparent;padding:8px 18px;font-weight:800;font-size:.95rem;display:inline-flex;align-items:center;gap:8px;min-height:2.75rem;text-decoration:none}
   .btn svg{width:18px;height:18px;flex:none}
   .btn-gold{background:#e9b93c;color:#241a02}
   .btn-gold:hover{background:#f2c94f}
@@ -127,6 +127,14 @@
   .verdict{margin-top:14px;border-radius:10px;padding:10px 14px;font-size:.92rem;font-weight:700}
   .verdict.good{background:var(--green-soft);color:var(--green)}
   .verdict.mid{background:var(--amber-soft);color:var(--amber)}
+  .leader-personal{margin-top:14px;background:var(--teal-soft);border:1px solid var(--line);border-radius:12px;padding:12px 14px}
+  .leader-personal h4{margin:0 0 4px;font-size:.95rem;font-weight:900}
+  .leader-personal p{margin:0 0 10px;color:var(--muted);font-size:.84rem;font-weight:700;line-height:1.5}
+  .leader-dep-grid{display:grid;grid-template-columns:1fr 1fr;gap:10px}
+  .leader-dep-grid label{display:block;font-size:.78rem;color:var(--muted);font-weight:800;margin-bottom:4px}
+  .leader-dep-grid input{width:100%;border:1px solid var(--line);border-radius:8px;background:var(--surface);color:var(--ink);padding:7px 10px;font-weight:800;font-size:.95rem;direction:ltr;text-align:right}
+  .leader-personal-total{margin-top:10px;font-size:.88rem;font-weight:800}
+  .leader-personal-total b{color:var(--teal)}
 
   /* ---------- Table (grid) ---------- */
   .filters{display:flex;gap:8px;flex-wrap:wrap}
@@ -226,7 +234,7 @@
       <div class="brand">
         <small>Prime Zone &nbsp;•&nbsp; تقرير الإدارة العليا</small>
         <h1>تقييم أداء فرق المبيعات الشهري</h1>
-        <p>لوحة واحدة أمام الـ CEO لاختيار أفضل موظف، وأفضل تيم ليدر، وصاحب أعلى إجمالي إيداعات — بناءً على التواصل والاهتمام والإيداعات والانضباط.</p>
+        <p>لوحة واحدة أمام الـ CEO لاختيار أفضل موظف، وأفضل تيم ليدر، وصاحب أعلى إجمالي إيداعات — بناءً على التواصل والاهتمام والإيداعات والانضباط، وإيداعات التيم ليدر الشخصية كمقياس مستقل في تقييم القيادة.</p>
       </div>
       <div class="month-box">
         <label for="monthInput">شهر التقييم</label>
@@ -252,7 +260,7 @@
 
 <div class="wrap">
 
-  <div class="demo-note">الأرقام المعروضة الآن <b>مثال جاهز للتجربة</b> لتوضيح طريقة الحساب — استبدلها ببيانات الشهر الفعلية من جدول التقييم بالأسفل قبل العرض على الـ CEO، وستتحدث كل النتائج والفائزين فورًا.</div>
+  <div class="demo-note">بيانات <b>نوفمبر 2026</b> محمّلة من شيت «متابعة الموظفين» — 135 تقريرًا على 22 يومًا (1–30 نوفمبر). المشاكل والغياب وإيداعات التيم ليدر الشخصية بصفر لعدم وجودها في الشيت، وعدّل أي رقم من الجدول بالأسفل وستتحدث كل النتائج والفائزين فورًا.</div>
 
   <!-- KPIs -->
   <div class="kpis" id="kpis"></div>
@@ -279,7 +287,7 @@
   <section aria-labelledby="leadersH">
     <div class="sec-head">
       <h2 id="leadersH">تقييم التيم ليدر</h2>
-      <p>نتيجة القيادة مبنية على أداء الفريق ككل: الإيداعات، المهتمين، متوسط نقاط الأعضاء، وانضباط الفريق.</p>
+      <p>نتيجة القيادة مبنية على أداء الفريق ككل <b>بالإضافة إلى إيداعات الليدر الشخصية</b> — لأن الليدر بيعمل إيداعات بنفسه زي فريقه: قيمة وعدد إيداعاته الشخصية، إيداعات الفريق، المهتمين، متوسط نقاط الأعضاء، وانضباط الفريق.</p>
     </div>
     <div class="leader-grid" id="leaderGrid"></div>
   </section>
@@ -333,16 +341,17 @@
     <div class="method">
       <h3 id="methodH">كيف تُحسب النقاط؟ — معايير معلنة وثابتة طوال العام</h3>
       <div class="weights">
-        <div class="weight"><span>قيمة الإيداعات (الأهم ماليًا)</span><b>35 نقطة</b></div>
-        <div class="weight"><span>عدد الإيداعات</span><b>20 نقطة</b></div>
-        <div class="weight"><span>عدد العملاء المهتمين</span><b>20 نقطة</b></div>
-        <div class="weight"><span>عدد عملاء التواصل</span><b>15 نقطة</b></div>
-        <div class="weight"><span>معدل التحويل (مهتمون ÷ تواصل)</span><b>10 نقاط</b></div>
+        <div class="weight"><span>قيمة الإيداعات (الأهم ماليًا) — للموظف</span><b>35 نقطة</b></div>
+        <div class="weight"><span>عدد الإيداعات — للموظف</span><b>20 نقطة</b></div>
+        <div class="weight"><span>عدد العملاء المهتمين — للموظف</span><b>20 نقطة</b></div>
+        <div class="weight"><span>عدد عملاء التواصل — للموظف</span><b>15 نقطة</b></div>
+        <div class="weight"><span>معدل التحويل (مهتمون ÷ تواصل) — للموظف</span><b>10 نقاط</b></div>
         <div class="weight neg"><span>خصم: كل واقعة افتعال مشكلة</span><b>−5 نقاط</b></div>
         <div class="weight neg"><span>خصم: كل يوم غياب</span><b>−3 نقاط</b></div>
-        <div class="weight"><span>تقييم التيم ليدر</span><b>من نتائج فريقه</b></div>
+        <div class="weight"><span>إيداعات التيم ليدر الشخصية (قيمة + عدد)</span><b>30 نقطة من نقاط القيادة</b></div>
+        <div class="weight"><span>تقييم التيم ليدر</span><b>فريق + إيداعاته الشخصية</b></div>
       </div>
-      <p class="note">كل معيار إيجابي يُحسب كنسبة من أفضل أداء في الشهر نفسه، حتى تكون المنافسة عادلة بين الشهور المختلفة. نتيجة التيم ليدر: قيمة إيداعات الفريق 35٪ + عدد إيداعاته 20٪ + متوسط نقاط أعضائه 20٪ + مهتمو الفريق 15٪ + انضباط الفريق (غياب ومشاكل أقل) 10٪.</p>
+      <p class="note">كل معيار إيجابي يُحسب كنسبة من أفضل أداء في الشهر نفسه، حتى تكون المنافسة عادلة بين الشهور المختلفة. <b>نتيجة التيم ليدر (100 نقطة):</b> قيمة إيداعات الفريق 20 + عدد إيداعات الفريق 10 + <b>قيمة إيداعات الليدر الشخصية 20 + عدد إيداعاته الشخصية 10</b> + متوسط نقاط الأعضاء 20 + مهتمو الفريق 10 + انضباط الفريق (غياب ومشاكل أقل) 10. إيداعات الليدر الشخصية وحدها تساوي 30٪ من تقييمه، فالليدر القوي بيعيًا يتقدّم حتى لو فريقه متقارب مع الفريق الآخر.</p>
     </div>
   </section>
 
@@ -353,13 +362,17 @@
 <div class="export-overlay" id="exportOverlay" role="dialog" aria-modal="true" aria-labelledby="exportTitle">
   <div class="export-box">
     <h3 id="exportTitle">تقرير الشهر جاهز للتنزيل</h3>
-    <p>لو الملف منزلش تلقائيًا على جهازك (بعض المتصفحات والتطبيقات بتحجب التنزيل من داخل الصفحات)، انسخ محتوى التقرير من هنا والصقه في Excel أو Google Sheets — هيتوزع على الأعمدة بنفس ترتيب الجدول — أو جرّب زر التنزيل مرة تانية.</p>
+    <p>دوس «تنزيل الملف» لتحميل ملف CSV يفتح في Excel مباشرة. لو التنزيل ما بدأش (بعض التطبيقات بتحجب التنزيل من داخل الصفحات)، دوس «فتح التقرير في نافذة جديدة» واحفظه من هناك، أو انسخ محتوى التقرير والصقه في Excel أو Google Sheets — هيتوزع على الأعمدة بنفس ترتيب الجدول.</p>
     <textarea id="exportText" readonly dir="ltr" aria-label="محتوى التقرير بصيغة CSV"></textarea>
     <div class="export-actions">
-      <button class="btn btn-gold" id="exportDownloadBtn" type="button">
+      <a class="btn btn-gold" id="exportDownloadBtn" href="#" download="sales-evaluation.csv">
         <svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2"><path d="M12 3v12m0 0l-4-4m4 4l4-4M4 21h16"/></svg>
         تنزيل الملف على الجهاز
-      </button>
+      </a>
+      <a class="btn btn-line" id="exportOpenBtn" href="#" target="_blank" rel="noopener">
+        <svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2"><path d="M14 4h6v6M20 4L10 14M9 5H6a2 2 0 0 0-2 2v11a2 2 0 0 0 2 2h11a2 2 0 0 0 2-2v-3"/></svg>
+        فتح التقرير في نافذة جديدة
+      </a>
       <button class="btn btn-navy" id="exportCopyBtn" type="button">
         <svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2"><rect x="9" y="9" width="12" height="12" rx="2"/><path d="M5 15V5a2 2 0 0 1 2-2h10"/></svg>
         نسخ التقرير
@@ -378,14 +391,24 @@
     walaa: { name: "فريق ولاء", leader: "ولاء" },
     reem:  { name: "فريق ريم",  leader: "ريم" }
   };
+  var leaders = {
+    walaa: { depCount: 0, depValue: 0 },
+    reem:  { depCount: 0, depValue: 0 }
+  };
   var seq = 100;
   var employees = [
-    { id: 1, name: "يارا بسام",   team: "walaa", contacts: 5768, interested: 183, depCount: 14, depValue: 285000, problems: 0, absence: 1 },
-    { id: 2, name: "أمير حكيم",   team: "walaa", contacts: 4120, interested: 186, depCount: 17, depValue: 340000, problems: 1, absence: 0 },
-    { id: 3, name: "أسماء بشار",  team: "walaa", contacts: 3380, interested: 121, depCount: 9,  depValue: 165000, problems: 0, absence: 2 },
-    { id: 4, name: "إسراء",       team: "reem",  contacts: 3950, interested: 142, depCount: 12, depValue: 230000, problems: 1, absence: 1 },
-    { id: 5, name: "جودي",        team: "reem",  contacts: 2870, interested: 98,  depCount: 8,  depValue: 142000, problems: 2, absence: 3 },
-    { id: 6, name: "ندى",         team: "reem",  contacts: 3210, interested: 115, depCount: 10, depValue: 198000, problems: 0, absence: 0 }
+    { id: 1,  name: "Amir Hakim",     team: "walaa", contacts: 2303, interested: 132, depCount: 1, depValue: 128,  problems: 0, absence: 0 },
+    { id: 2,  name: "Ahmed Hassan",   team: "walaa", contacts: 1718, interested: 77,  depCount: 1, depValue: 700,  problems: 0, absence: 0 },
+    { id: 3,  name: "Maryam mahmoud", team: "walaa", contacts: 1530, interested: 53,  depCount: 0, depValue: 0,    problems: 0, absence: 0 },
+    { id: 4,  name: "Sayed Bona",     team: "walaa", contacts: 1908, interested: 53,  depCount: 4, depValue: 2598, problems: 0, absence: 0 },
+    { id: 5,  name: "Samah ahmed",    team: "walaa", contacts: 1995, interested: 93,  depCount: 2, depValue: 164,  problems: 0, absence: 0 },
+    { id: 6,  name: "Shafika",        team: "walaa", contacts: 885,  interested: 17,  depCount: 0, depValue: 0,    problems: 0, absence: 0 },
+    { id: 7,  name: "Asmaa Bashar",   team: "walaa", contacts: 119,  interested: 8,   depCount: 0, depValue: 0,    problems: 0, absence: 0 },
+    { id: 8,  name: "Yara Baseam",    team: "reem",  contacts: 3501, interested: 99,  depCount: 0, depValue: 0,    problems: 0, absence: 0 },
+    { id: 9,  name: "Salah",          team: "reem",  contacts: 1171, interested: 77,  depCount: 0, depValue: 0,    problems: 0, absence: 0 },
+    { id: 10, name: "WARD",           team: "reem",  contacts: 1017, interested: 86,  depCount: 0, depValue: 0,    problems: 0, absence: 0 },
+    { id: 11, name: "Kareem Mohamed", team: "reem",  contacts: 694,  interested: 27,  depCount: 0, depValue: 0,    problems: 0, absence: 0 },
+    { id: 12, name: "Eman",           team: "reem",  contacts: 365,  interested: 34,  depCount: 0, depValue: 0,    problems: 0, absence: 0 }
   ];
   var filter = "all";
 
@@ -428,22 +451,36 @@
       t.penalty = t.problems*5 + t.absence*3;
       teams[key] = t;
     });
+    // Attach leader personal deposits to each team
+    Object.keys(teams).forEach(function(k){
+      var ld = leaders[k] || { depCount: 0, depValue: 0 };
+      teams[k].leaderDepCount = ld.depCount;
+      teams[k].leaderDepValue = ld.depValue;
+      teams[k].combinedDepCount = teams[k].depCount + ld.depCount;
+      teams[k].combinedDepValue = teams[k].depValue + ld.depValue;
+    });
     var tArr = Object.keys(teams).map(function(k){ return teams[k]; });
     var mDV = Math.max.apply(null, tArr.map(function(t){ return t.depValue; }).concat([0]));
     var mDC = Math.max.apply(null, tArr.map(function(t){ return t.depCount; }).concat([0]));
     var mI  = Math.max.apply(null, tArr.map(function(t){ return t.interested; }).concat([0]));
     var mAvg= Math.max.apply(null, tArr.map(function(t){ return t.avgScore; }).concat([0]));
     var mPen= Math.max.apply(null, tArr.map(function(t){ return t.penalty; }).concat([0]));
+    var mLDV = Math.max.apply(null, tArr.map(function(t){ return t.leaderDepValue; }).concat([0]));
+    var mLDC = Math.max.apply(null, tArr.map(function(t){ return t.leaderDepCount; }).concat([0]));
     tArr.forEach(function(t){
       var discipline = mPen === 0 ? 10 : 10 * (1 - t.penalty / (mPen * 2));
+      // Leader score (100): team value 20 + team count 10 + leader personal value 20 + leader personal count 10 + avg members 20 + interested 10 + discipline 10
       t.leaderScore = clamp(
-        35*ratio(t.depValue, mDV) + 20*ratio(t.depCount, mDC) +
-        15*ratio(t.interested, mI) + 20*ratio(t.avgScore, mAvg) + discipline, 0, 100);
+        20*ratio(t.depValue, mDV) + 10*ratio(t.depCount, mDC) +
+        20*ratio(t.leaderDepValue, mLDV) + 10*ratio(t.leaderDepCount, mLDC) +
+        10*ratio(t.interested, mI) + 20*ratio(t.avgScore, mAvg) + discipline, 0, 100);
       t.disciplinePts = discipline;
+      t.leaderPersonalPts = 20*ratio(t.leaderDepValue, mLDV) + 10*ratio(t.leaderDepCount, mLDC);
     });
     var bestTeam = tArr.slice().sort(function(a,b){ return b.leaderScore - a.leaderScore; })[0];
     var topDep = employees.slice().sort(function(a,b){ return b.depValue - a.depValue; })[0];
-    return { sorted: sorted, teams: teams, best: sorted[0], topDep: topDep, bestTeam: bestTeam };
+    var topLeaderDepKey = tArr.slice().sort(function(a,b){ return b.leaderDepValue - a.leaderDepValue; })[0];
+    return { sorted: sorted, teams: teams, best: sorted[0], topDep: topDep, bestTeam: bestTeam, topLeaderDep: topLeaderDepKey, maxLeaderDepValue: mLDV, maxLeaderDepCount: mLDC };
   }
 
   function gradeOf(score){
@@ -460,12 +497,16 @@
   function renderKPIs(r){
     var tot = { c:0,i:0,dc:0,dv:0,p:0,a:0 };
     employees.forEach(function(e){ tot.c+=e.contacts; tot.i+=e.interested; tot.dc+=e.depCount; tot.dv+=e.depValue; tot.p+=e.problems; tot.a+=e.absence; });
+    var leaderDC = 0, leaderDV = 0;
+    Object.keys(leaders).forEach(function(k){ leaderDC += leaders[k].depCount; leaderDV += leaders[k].depValue; });
+    var totalDC = tot.dc + leaderDC;
+    var totalDV = tot.dv + leaderDV;
     var conv = tot.c>0 ? (tot.i/tot.c*100).toFixed(2) : "0.00";
     var cards = [
       { l:"إجمالي عملاء التواصل", v: fmt(tot.c), s: employees.length + " موظف في فريقين" },
       { l:"إجمالي المهتمين", v: fmt(tot.i), s:"معدل تحويل عام " + conv + "%" },
-      { l:"إجمالي عدد الإيداعات", v: fmt(tot.dc), s:"عملية إيداع هذا الشهر" },
-      { l:"إجمالي قيمة الإيداعات", v: fmt(tot.dv), s:"دولار أمريكي ($)" },
+      { l:"إجمالي عدد الإيداعات (فريق + ليدر)", v: fmt(totalDC), s: fmt(tot.dc) + " فريق + " + fmt(leaderDC) + " ليدر" },
+      { l:"إجمالي قيمة الإيداعات (فريق + ليدر)", v: fmt(totalDV), s: fmt(tot.dv) + " $ فريق + " + fmt(leaderDV) + " $ ليدر" },
       { l:"واقعة افتعال مشاكل", v: fmt(tot.p), s:"تُخصم 5 نقاط عن كل واقعة", neg:true },
       { l:"إجمالي أيام الغياب", v: fmt(tot.a), s:"تُخصم 3 نقاط عن كل يوم", neg:true }
     ];
@@ -491,8 +532,8 @@
         stat:'إجمالي الإيداعات: <b>' + money(td.depValue) + '</b> من ' + td.depCount + ' عملية',
         why:"صاحب أكبر قيمة إيداعات في الشهر — المعيار الأهم ماليًا للشركة بوزن 35 نقطة." },
       { tag:"أفضل تيم ليدر", name:TEAMS[bt.key].leader, team:TEAMS[bt.key].name + " — " + bt.members.length + " أعضاء",
-        stat:'نقاط القيادة: <b>' + bt.leaderScore.toFixed(1) + ' / 100</b>',
-        why:"فريقه حقق " + money(bt.depValue) + " إيداعات بمتوسط نقاط " + bt.avgScore.toFixed(1) + " للعضو." }
+        stat:'نقاط القيادة: <b>' + bt.leaderScore.toFixed(1) + ' / 100</b> — منها ' + bt.leaderPersonalPts.toFixed(1) + ' من إيداعاته الشخصية',
+        why:"فريقه حقق " + money(bt.depValue) + "، وهو شخصيًا حقق " + money(bt.leaderDepValue) + " من " + bt.leaderDepCount + " عملية إيداع، بمتوسط نقاط " + bt.avgScore.toFixed(1) + " للعضو." }
     ];
     document.getElementById("podium").innerHTML = cards.map(function(c){
       return '<article class="win-card"><span class="win-tag">' + crownSvg + esc(c.tag) + '</span>' +
@@ -508,18 +549,22 @@
 
   function renderBattle(r){
     var keys = Object.keys(TEAMS);
-    var maxes = { contacts:0, interested:0, depCount:0, depValue:0 };
+    var maxes = { contacts:0, interested:0, depCount:0, depValue:0, leaderDepValue:0, leaderDepCount:0, combinedDepValue:0 };
     keys.forEach(function(k){ var t=r.teams[k];
       maxes.contacts=Math.max(maxes.contacts,t.contacts); maxes.interested=Math.max(maxes.interested,t.interested);
-      maxes.depCount=Math.max(maxes.depCount,t.depCount); maxes.depValue=Math.max(maxes.depValue,t.depValue); });
+      maxes.depCount=Math.max(maxes.depCount,t.depCount); maxes.depValue=Math.max(maxes.depValue,t.depValue);
+      maxes.leaderDepValue=Math.max(maxes.leaderDepValue,t.leaderDepValue); maxes.leaderDepCount=Math.max(maxes.leaderDepCount,t.leaderDepCount);
+      maxes.combinedDepValue=Math.max(maxes.combinedDepValue,t.combinedDepValue); });
     document.getElementById("battle").innerHTML = keys.map(function(k){
       var t = r.teams[k], isWin = r.bestTeam && r.bestTeam.key === k;
       return '<article class="team-card' + (isWin ? " winner" : "") + '">' +
         '<div class="team-head"><div><h3>' + TEAMS[k].name + '</h3><div class="leader">التيم ليدر: ' + TEAMS[k].leader + ' • ' + t.members.length + ' أعضاء</div></div>' +
         (isWin ? '<span class="badge-win">الفريق الفائز هذا الشهر</span>' : '') + '</div>' +
-        '<div class="team-total">إجمالي قيمة الإيداعات<b>' + money(t.depValue) + '</b></div>' +
-        barRow("قيمة الإيداعات", fmt(t.depValue), ratio(t.depValue, maxes.depValue)*100, "gold") +
-        barRow("عدد الإيداعات", fmt(t.depCount), ratio(t.depCount, maxes.depCount)*100) +
+        '<div class="team-total">إجمالي قيمة الإيداعات (فريق + ليدر)<b>' + money(t.combinedDepValue) + '</b></div>' +
+        barRow("قيمة إيداعات الفريق", fmt(t.depValue), ratio(t.depValue, maxes.depValue)*100, "gold") +
+        barRow("قيمة إيداعات الليدر الشخصية — " + TEAMS[k].leader, fmt(t.leaderDepValue), ratio(t.leaderDepValue, maxes.leaderDepValue)*100, "gold") +
+        barRow("عدد إيداعات الفريق", fmt(t.depCount), ratio(t.depCount, maxes.depCount)*100) +
+        barRow("عدد إيداعات الليدر الشخصية", fmt(t.leaderDepCount), ratio(t.leaderDepCount, maxes.leaderDepCount)*100) +
         barRow("العملاء المهتمون", fmt(t.interested), ratio(t.interested, maxes.interested)*100) +
         barRow("عملاء التواصل", fmt(t.contacts), ratio(t.contacts, maxes.contacts)*100) +
         '<div class="team-foot"><span>معدل التحويل: <b>' + t.conv.toFixed(2) + '%</b></span>' +
@@ -533,19 +578,50 @@
       var t = r.teams[k];
       var maxDV = Math.max.apply(null, Object.keys(r.teams).map(function(x){ return r.teams[x].depValue; }).concat([0]));
       var maxAvg = Math.max.apply(null, Object.keys(r.teams).map(function(x){ return r.teams[x].avgScore; }).concat([0]));
+      var maxLDV = r.maxLeaderDepValue || 0;
+      var maxLDC = r.maxLeaderDepCount || 0;
       var isBest = r.bestTeam && r.bestTeam.key === k;
+      var isTopLeaderDep = r.topLeaderDep && r.topLeaderDep.key === k;
       var verdict = isBest
-        ? { cls:"good", txt:"الأفضل هذا الشهر — قيادة متوازنة بين النتائج المالية وانضباط الفريق." }
-        : { cls:"mid", txt:"الثاني هذا الشهر — الفارق يأتي من قيمة الإيداعات ومتوسط نقاط الأعضاء، وراجع أسباب الغياب والمشاكل في الفريق." };
+        ? { cls:"good", txt:"الأفضل هذا الشهر — قيادة متوازنة بين نتائج الفريق وإيداعاته الشخصية وانضباط الفريق." + (isTopLeaderDep ? " وهو أيضًا صاحب أعلى إيداعات شخصية بين الليدرز." : "") }
+        : { cls:"mid", txt:"الثاني هذا الشهر — الفارق يأتي من قيمة إيداعات الفريق وإيداعاته الشخصية ومتوسط نقاط الأعضاء. راجع الغياب والمشاكل، وفرص زيادة إيداعاته الشخصية الشهر الجاي." };
       return '<article class="leader-card"><div class="leader-top"><div><h3>' + TEAMS[k].leader + '</h3>' +
-        '<div style="color:var(--muted);font-weight:700;font-size:.9rem">' + TEAMS[k].name + (isBest ? ' • أفضل تيم ليدر 🏆' : '') + '</div></div>' +
+        '<div style="color:var(--muted);font-weight:700;font-size:.9rem">' + TEAMS[k].name + (isBest ? ' • أفضل تيم ليدر 🏆' : '') + (isTopLeaderDep ? ' • أعلى إيداعات ليدر 💰' : '') + '</div></div>' +
         '<div class="score-ring" style="--p:' + t.leaderScore.toFixed(0) + '"><div class="in"><div><b>' + t.leaderScore.toFixed(1) + '</b><small>نقطة قيادة</small></div></div></div></div>' +
+        '<div class="leader-personal"><h4>إيداعات ' + TEAMS[k].leader + ' الشخصية — تُقيّم كليدر بائع</h4>' +
+        '<p>الليدر بيعمل إيداعات بنفسه، فبتتحسب له لوحده وبتمثّل 30 نقطة من نقاط قيادته (قيمة 20 + عدد 10). عدّل الرقمين وهيتحدّث تقييمه فورًا.</p>' +
+        '<div class="leader-dep-grid">' +
+        '<div><label for="leaderDepCount-' + k + '">عدد إيداعات الليدر</label><input type="number" min="0" step="1" id="leaderDepCount-' + k + '" data-leader="' + k + '" data-lfield="depCount" value="' + t.leaderDepCount + '" aria-label="عدد إيداعات ' + TEAMS[k].leader + ' الشخصية"></div>' +
+        '<div><label for="leaderDepValue-' + k + '">قيمة إيداعات الليدر ($)</label><input type="number" min="0" step="1" id="leaderDepValue-' + k + '" data-leader="' + k + '" data-lfield="depValue" value="' + t.leaderDepValue + '" aria-label="قيمة إيداعات ' + TEAMS[k].leader + ' الشخصية"></div>' +
+        '</div><div class="leader-personal-total">إجمالي شخصي: <b>' + money(t.leaderDepValue) + '</b> من ' + t.leaderDepCount + ' عملية &nbsp;•&nbsp; نقاط الإيداعات الشخصية: <b>' + t.leaderPersonalPts.toFixed(1) + ' / 30</b> &nbsp;•&nbsp; إجمالي الفريق + الليدر: <b>' + money(t.combinedDepValue) + '</b></div></div>' +
         '<div class="breakdown">' +
-        barRow("قيمة إيداعات الفريق — 35٪", money(t.depValue), ratio(t.depValue, maxDV)*100, "gold") +
+        barRow("قيمة إيداعات الليدر الشخصية — 20٪", money(t.leaderDepValue), ratio(t.leaderDepValue, maxLDV)*100, "gold") +
+        barRow("عدد إيداعات الليدر الشخصية — 10٪", fmt(t.leaderDepCount), ratio(t.leaderDepCount, maxLDC)*100, "gold") +
+        barRow("قيمة إيداعات الفريق — 20٪", money(t.depValue), ratio(t.depValue, maxDV)*100) +
         barRow("متوسط نقاط الأعضاء — 20٪", t.avgScore.toFixed(1), ratio(t.avgScore, maxAvg)*100) +
         barRow("انضباط الفريق (غياب/مشاكل أقل) — 10٪", t.absence + " يوم غياب • " + t.problems + " مشكلة", t.disciplinePts*10) +
         '</div><div class="verdict ' + verdict.cls + '">' + verdict.txt + '</div></article>';
     }).join("");
+    // Wire leader personal deposit inputs (re-bound after each render; typing uses input without full re-render of this grid to keep focus)
+    document.querySelectorAll("[data-leader]").forEach(function(inp){
+      inp.addEventListener("input", function(){
+        var lk = inp.getAttribute("data-leader");
+        var lf = inp.getAttribute("data-lfield");
+        if (!leaders[lk]) return;
+        leaders[lk][lf] = Math.max(0, parseFloat(inp.value) || 0);
+        var rr = compute();
+        renderKPIs(rr); renderPodium(rr); renderBattle(rr); renderRanking(rr);
+        // Update only the totals/score ring in this card without rebuilding inputs
+        var card = inp.closest(".leader-card");
+        if (card) {
+          var ring = card.querySelector(".score-ring");
+          if (ring) { var tt = rr.teams[lk]; ring.style.setProperty("--p", tt.leaderScore.toFixed(0)); var bEl = ring.querySelector("b"); if (bEl) bEl.textContent = tt.leaderScore.toFixed(1); }
+          var totEl = card.querySelector(".leader-personal-total");
+          if (totEl) { var t2 = rr.teams[lk]; totEl.innerHTML = 'إجمالي شخصي: <b>' + money(t2.leaderDepValue) + '</b> من ' + t2.leaderDepCount + ' عملية &nbsp;•&nbsp; نقاط الإيداعات الشخصية: <b>' + t2.leaderPersonalPts.toFixed(1) + ' / 30</b> &nbsp;•&nbsp; إجمالي الفريق + الليدر: <b>' + money(t2.combinedDepValue) + '</b>'; }
+        }
+      });
+      inp.addEventListener("change", function(){ renderAll(); });
+    });
   }
 
   function numInput(e, field, label){
@@ -692,12 +768,15 @@
   document.getElementById("copyBtn").addEventListener("click", function(){
     var r = compute();
     if (!r.best) return;
+    var totalAllDep = employees.reduce(function(s,e){ return s+e.depValue; },0) + Object.keys(leaders).reduce(function(s,k){ return s+leaders[k].depValue; },0);
     var lines = [
       "تقييم فرق المبيعات — " + monthLabel(),
       "• أفضل موظف: " + r.best.name + " (" + TEAMS[r.best.team].name + ") — " + r.best.score.toFixed(1) + " نقطة",
-      "• أعلى إجمالي إيداعات: " + r.topDep.name + " — " + money(r.topDep.depValue) + " من " + r.topDep.depCount + " عملية",
-      "• أفضل تيم ليدر: " + TEAMS[r.bestTeam.key].leader + " (" + TEAMS[r.bestTeam.key].name + ") — " + r.bestTeam.leaderScore.toFixed(1) + " نقطة قيادة",
-      "• إجمالي إيداعات الشهر: " + money(employees.reduce(function(s,e){ return s+e.depValue; },0))
+      "• أعلى إجمالي إيداعات (موظف): " + r.topDep.name + " — " + money(r.topDep.depValue) + " من " + r.topDep.depCount + " عملية",
+      "• أفضل تيم ليدر: " + TEAMS[r.bestTeam.key].leader + " (" + TEAMS[r.bestTeam.key].name + ") — " + r.bestTeam.leaderScore.toFixed(1) + " نقطة قيادة (منها " + r.bestTeam.leaderPersonalPts.toFixed(1) + " من إيداعاته الشخصية: " + money(r.bestTeam.leaderDepValue) + " من " + r.bestTeam.leaderDepCount + " عملية)",
+      "• أعلى إيداعات ليدر شخصية: " + TEAMS[r.topLeaderDep.key].leader + " — " + money(r.topLeaderDep.leaderDepValue) + " من " + r.topLeaderDep.leaderDepCount + " عملية",
+      "• إيداعات ولاء الشخصية: " + money(leaders.walaa.depValue) + " (" + leaders.walaa.depCount + " عملية) — إيداعات ريم الشخصية: " + money(leaders.reem.depValue) + " (" + leaders.reem.depCount + " عملية)",
+      "• إجمالي إيداعات الشهر (فريق + ليدر): " + money(totalAllDep)
     ];
     var text = lines.join("\n");
     function done(){ toast("تم نسخ ملخص الـ CEO — الصقه في أي مكان"); }
@@ -713,49 +792,56 @@
   });
 
   // CSV export. NOTE: this page runs inside an app webview (sandboxed iframe) where
-  // programmatic downloads are often silently blocked, so the download click also
-  // opens an export dialog with the full report text + a copy button as a
-  // guaranteed way to get the report off the page.
-  var pendingCsv = "", pendingFilename = "";
+  // a synthetic click on a hidden, JS-created anchor is silently blocked, so the
+  // export dialog instead points REAL, visible anchor elements at the blob URL:
+  // the user's own tap on a real link is what browsers/webviews allow to download.
+  // The object URL is kept alive while the dialog is open (never revoked after a
+  // few seconds), and an "open in new window" link + copy button cover webviews
+  // that block the download attribute itself.
+  var pendingCsv = "", pendingFilename = "", pendingUrl = "";
   function buildCsv(){
     var r = compute();
     var head = ["الترتيب","الموظف","الفريق","التيم ليدر","عملاء التواصل","المهتمون","معدل التحويل %","عدد الإيداعات","قيمة الإيداعات ($)","افتعال مشاكل","أيام غياب","النقاط","التقييم"];
     var rows = r.sorted.map(function(e){
       return [e.rank, e.name, TEAMS[e.team].name, TEAMS[e.team].leader, e.contacts, e.interested, e.conv.toFixed(2), e.depCount, e.depValue, e.problems, e.absence, e.score.toFixed(1), gradeOf(e.score).t];
     });
-    return "﻿" + [head].concat(rows).map(function(row){
+    var leaderHead = ["—","إيداعات التيم ليدر الشخصية","الفريق","التيم ليدر","","","","عدد إيداعات الليدر","قيمة إيداعات الليدر ($)","","","نقاط القيادة","نقاط إيداعات الليدر الشخصية /30"];
+    var leaderRows = Object.keys(TEAMS).map(function(k){
+      var t = r.teams[k];
+      return ["—", TEAMS[k].leader + " (ليدر)", TEAMS[k].name, TEAMS[k].leader, "", "", "", t.leaderDepCount, t.leaderDepValue, "", "", t.leaderScore.toFixed(1), t.leaderPersonalPts.toFixed(1)];
+    });
+    var all = [head].concat(rows).concat([[]]).concat([leaderHead]).concat(leaderRows);
+    return "﻿" + all.map(function(row){
+      if (!row.length) return "";
       return row.map(function(c){ return '"' + String(c).replace(/"/g,'""') + '"'; }).join(",");
     }).join("\r\n");
   }
-  function tryDownload(){
-    if (!pendingCsv) return;
-    try {
-      var blob = new Blob([pendingCsv], { type: "text/csv;charset=utf-8" });
-      var url = URL.createObjectURL(blob);
-      var a = document.createElement("a");
-      a.href = url;
-      a.download = pendingFilename;
-      a.rel = "noopener";
-      a.style.display = "none";
-      document.body.appendChild(a);
-      a.click();
-      setTimeout(function(){
-        document.body.removeChild(a);
-        URL.revokeObjectURL(url);
-      }, 4000);
-    } catch (err) { /* dialog copy fallback below covers this */ }
-  }
-  var exportOverlay = document.getElementById("exportOverlay");
-  document.getElementById("csvBtn").addEventListener("click", function(){
+  function prepareExport(){
     pendingCsv = buildCsv();
     pendingFilename = "sales-evaluation-" + (document.getElementById("monthInput").value || "month") + ".csv";
     document.getElementById("exportText").value = pendingCsv;
-    tryDownload();
+    if (pendingUrl) URL.revokeObjectURL(pendingUrl);
+    pendingUrl = "";
+    try {
+      var blob = new Blob([pendingCsv], { type: "text/csv;charset=utf-8" });
+      pendingUrl = URL.createObjectURL(blob);
+    } catch (err) { pendingUrl = ""; }
+    if (!pendingUrl) {
+      // Last-resort URL form if Blob object URLs are unavailable in this webview.
+      pendingUrl = "data:text/csv;charset=utf-8," + encodeURIComponent(pendingCsv);
+    }
+    var dl = document.getElementById("exportDownloadBtn");
+    dl.setAttribute("href", pendingUrl);
+    dl.setAttribute("download", pendingFilename);
+    document.getElementById("exportOpenBtn").setAttribute("href", pendingUrl);
+  }
+  var exportOverlay = document.getElementById("exportOverlay");
+  document.getElementById("csvBtn").addEventListener("click", function(){
+    prepareExport();
     exportOverlay.classList.add("open");
   });
   document.getElementById("exportDownloadBtn").addEventListener("click", function(){
-    tryDownload();
-    toast("بدأ تنزيل الملف — لو منزلش، انسخ التقرير من المربع بالأعلى");
+    toast("بدأ تنزيل الملف — لو منزلش، جرّب «فتح التقرير في نافذة جديدة» أو انسخ التقرير");
   });
   document.getElementById("exportCopyBtn").addEventListener("click", function(){
     var ta = document.getElementById("exportText");
