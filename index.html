@@ -10,6 +10,7 @@
 <link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
 <link href="https://fonts.googleapis.com/css2?family=Cairo:wght@400;600;700;800;900&display=swap" rel="stylesheet">
 <script src="https://cdnjs.cloudflare.com/ajax/libs/html2canvas/1.4.1/html2canvas.min.js"></script>
+<script src="https://cdnjs.cloudflare.com/ajax/libs/jspdf/2.5.1/jspdf.umd.min.js"></script>
 <style>
   :root{
     --bg:#f4f6f8; --surface:#ffffff; --surface2:#eef1f4; --ink:#14202e; --muted:#5b6b7c;
@@ -263,8 +264,8 @@
         نسخ ملخص الـ CEO
       </button>
       <button class="btn btn-ghost" id="downloadBtn" type="button">
-        <svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2"><rect x="3" y="3" width="18" height="18" rx="3"/><circle cx="9" cy="9" r="2"/><path d="M21 15l-5-5L5 21"/></svg>
-        تنزيل الداشبورد كصورة
+        <svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2"><path d="M14 3H7a2 2 0 0 0-2 2v14a2 2 0 0 0 2 2h10a2 2 0 0 0 2-2V8z"/><path d="M14 3v5h5M12 11v6m0 0l-2.5-2.5M12 17l2.5-2.5"/></svg>
+        تنزيل الداشبورد PDF
       </button>
       <button class="btn btn-ghost" id="toggleAddBtn" type="button">
         <svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2"><path d="M12 5v14M5 12h14"/></svg>
@@ -375,24 +376,24 @@
 </div>
 </div><!-- /#dashboardCapture -->
 
-<!-- Dashboard image export dialog: the dashboard captured as a PNG, with real
+<!-- Dashboard PDF export dialog: the dashboard captured into a one-page PDF, with real
      user-tapped download links (a synthetic JS click is blocked in webviews) -->
 <div class="export-overlay" id="exportOverlay" role="dialog" aria-modal="true" aria-labelledby="exportTitle">
   <div class="export-box">
-    <h3 id="exportTitle">صورة الداشبورد جاهزة للتنزيل</h3>
-    <p>الصورة دي نسخة مطابقة للداشبورد كاملة — من الهيدر لآخر قسم، بنفس الألوان والكروت والجداول والترتيب — من غير أزرار التعديل والحذف. التنزيل بيبدأ تلقائيًا أول ما الصورة تجهز، ولو ما بدأش دوس «تنزيل الصورة PNG» لحفظها بجودة عالية. ولو التنزيل ما اشتغلش (بعض التطبيقات بتحجب التنزيل من داخل الصفحات)، دوس «فتح الصورة في نافذة جديدة» واحفظها من هناك بالضغط المطوّل أو زر الحفظ.</p>
-    <div class="export-loading" id="exportLoading">جارٍ تجهيز صورة الداشبورد بنفس الشكل… لحظات</div>
+    <h3 id="exportTitle">ملف PDF للداشبورد جاهز للتنزيل</h3>
+    <p>الملف ده نسخة مطابقة للداشبورد كاملة في صفحة PDF واحدة طويلة — من الهيدر لآخر قسم، بنفس الألوان والكروت والجداول والترتيب — من غير أزرار التعديل والحذف. التنزيل بيبدأ تلقائيًا أول ما الملف يجهز، ولو ما بدأش دوس «تنزيل الملف PDF». ولو التنزيل ما اشتغلش (بعض التطبيقات بتحجب التنزيل من داخل الصفحات)، دوس «فتح الملف في نافذة جديدة» واحفظه من هناك. والمعاينة اللي تحت دي شكل الداشبورد زي ما هتظهر في الملف بالظبط، عشان تتأكد إنها كاملة قبل ما تنزّله.</p>
+    <div class="export-loading" id="exportLoading">جارٍ تجهيز ملف PDF للداشبورد بنفس الشكل… لحظات</div>
     <div class="export-preview-wrap" id="exportPreviewWrap" style="display:none">
-      <img id="exportPreviewImg" alt="معاينة صورة الداشبورد كما ستُنزَّل">
+      <img id="exportPreviewImg" alt="معاينة الداشبورد كما ستظهر في ملف PDF">
     </div>
     <div class="export-actions">
-      <a class="btn btn-gold" id="exportDownloadBtn" href="#" download="sales-dashboard.png">
+      <a class="btn btn-gold" id="exportDownloadBtn" href="#" download="sales-dashboard.pdf">
         <svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2"><path d="M12 3v12m0 0l-4-4m4 4l4-4M4 21h16"/></svg>
-        تنزيل الصورة PNG
+        تنزيل الملف PDF
       </a>
       <a class="btn btn-line" id="exportOpenBtn" href="#" target="_blank" rel="noopener">
         <svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2"><path d="M14 4h6v6M20 4L10 14M9 5H6a2 2 0 0 0-2 2v11a2 2 0 0 0 2 2h11a2 2 0 0 0 2-2v-3"/></svg>
-        فتح الصورة في نافذة جديدة
+        فتح الملف في نافذة جديدة
       </a>
       <button class="btn btn-line" id="exportCloseBtn" type="button">إغلاق</button>
     </div>
@@ -811,7 +812,7 @@
 
   // Dashboard image export: the dashboard is captured exactly as it looks —
   // same colors, cards, tables and Arabic RTL layout — and downloaded as a
-  // PNG image, not as text/CSV. NOTE: this page runs inside an app webview
+  // PDF file, not as text/CSV. NOTE: this page runs inside an app webview
   // (sandboxed iframe) where a synthetic click on a hidden, JS-created anchor
   // is silently blocked, so the export dialog points REAL, visible anchor
   // elements at the image blob URL: the user's own tap on a real link is what
@@ -867,6 +868,33 @@
     return h2cPromise;
   }
 
+  // jsPDF is loaded from a CDN too; if the copy in <head> failed, retry on
+  // demand from mirror CDNs so the PDF export never dies with one host.
+  function loadJsPdfScript(url){
+    return new Promise(function(resolve){
+      var s = document.createElement("script");
+      s.src = url; s.async = true;
+      s.onload = function(){ resolve(!!(window.jspdf && window.jspdf.jsPDF)); };
+      s.onerror = function(){ resolve(false); };
+      document.head.appendChild(s);
+    });
+  }
+  var jspdfPromise = null;
+  function ensureJsPDF(){
+    if (window.jspdf && window.jspdf.jsPDF) return Promise.resolve(true);
+    if (!jspdfPromise) {
+      var urls = [
+        "https://cdnjs.cloudflare.com/ajax/libs/jspdf/2.5.1/jspdf.umd.min.js",
+        "https://cdn.jsdelivr.net/npm/jspdf@2.5.1/dist/jspdf.umd.min.js",
+        "https://unpkg.com/jspdf@2.5.1/dist/jspdf.umd.min.js"
+      ];
+      jspdfPromise = urls.reduce(function(p, url){
+        return p.then(function(ok){ return ok ? true : loadJsPdfScript(url); });
+      }, Promise.resolve(false));
+    }
+    return jspdfPromise;
+  }
+
   function captureDashboard(){
     if (capturing) return;
     capturing = true;
@@ -875,75 +903,92 @@
     var img = document.getElementById("exportPreviewImg");
     loading.className = "export-loading";
     loading.style.display = "block";
-    loading.textContent = "جارٍ تجهيز صورة الداشبورد كاملة بنفس الشكل… لحظات";
+    loading.textContent = "جارٍ تجهيز ملف PDF للداشبورد كاملة بنفس الشكل… لحظات";
     wrap.style.display = "none";
-    ensureHtml2Canvas().then(function(ok){
-      if (!ok) {
+    Promise.all([ensureHtml2Canvas(), ensureJsPDF()]).then(function(res){
+      if (!res[0] || !res[1]) {
         loading.className = "export-loading error";
-        loading.textContent = "تعذّر تحميل أداة تصوير الداشبورد — تحقّق من اتصال الإنترنت ثم أغلق النافذة وحاول مرة أخرى.";
+        loading.textContent = "تعذّر تحميل أدوات تجهيز الملف — تحقّق من اتصال الإنترنت ثم أغلق النافذة وحاول مرة أخرى.";
         capturing = false;
         return;
       }
       document.body.classList.add("is-capturing");
-      var rings = [];
-      document.querySelectorAll(".score-ring").forEach(function(ring){
-        var p = parseFloat(ring.style.getPropertyValue("--p")) || 0;
-        var url = ringImage(p);
-        if (url) {
-          rings.push({ el: ring, bg: ring.style.background });
-          ring.style.background = "url(" + url + ") center / contain no-repeat";
-        }
-      });
       var node = document.getElementById("dashboardCapture");
-      var bg = getComputedStyle(document.body).backgroundColor;
-      // Capture the WHOLE dashboard from the header to the last section:
-      // hand the renderer the element's full height as its window height —
-      // with the default (viewport) height a tall dashboard can come out
-      // clipped to whatever is on screen. The scale is capped so the final
-      // canvas stays inside browser size limits instead of failing blank.
-      var fullH = Math.max(node.scrollHeight, node.offsetHeight);
-      var fullW = Math.max(node.scrollWidth, node.offsetWidth);
-      var scale = Math.min(2, 15000 / Math.max(fullH, 1), 9000 / Math.max(fullW, 1));
-      if (!(scale >= 0.5)) scale = 0.5;
+      var bg = getComputedStyle(node).backgroundColor;
+      // Capture a fixed-width CLONE of the dashboard pinned to the page
+      // origin, not the live page: capturing the live page could come out
+      // blank or shifted depending on scroll position, viewport size and
+      // the RTL layout, while the clone always renders at full desktop
+      // width from its own top-left corner.
+      var holder = document.createElement("div");
+      holder.style.cssText = "position:fixed;top:0;left:0;width:1200px;z-index:55;pointer-events:none;background:" + bg + ";";
+      var clone = node.cloneNode(true);
+      clone.removeAttribute("id");
+      clone.style.width = "1200px";
+      clone.style.margin = "0";
+      clone.style.background = bg;
+      holder.appendChild(clone);
+      document.body.appendChild(holder);
+      // Sync live field values into the clone: values the user typed live
+      // on the property, not the attribute that cloneNode copies.
+      var orig = node.querySelectorAll("input, select, textarea");
+      var copy = clone.querySelectorAll("input, select, textarea");
+      for (var i = 0; i < orig.length && i < copy.length; i++) {
+        copy[i].setAttribute("value", orig[i].value);
+        if (orig[i].tagName === "SELECT") copy[i].selectedIndex = orig[i].selectedIndex;
+      }
+      // Swap the conic-gradient score rings in the clone for canvas-drawn
+      // ring images (html2canvas cannot paint conic-gradient).
+      var origRings = node.querySelectorAll(".score-ring");
+      var cloneRings = clone.querySelectorAll(".score-ring");
+      cloneRings.forEach(function(ring, idx){
+        var src = origRings[idx];
+        var p = src ? (parseFloat(src.style.getPropertyValue("--p")) || 0) : 0;
+        var url = ringImage(p);
+        if (url) ring.style.background = "url(" + url + ") center / contain no-repeat";
+      });
+      var fullH = Math.max(clone.scrollHeight, clone.offsetHeight);
+      var scale = Math.min(2, 14000 / Math.max(fullH, 1));
+      if (!(scale >= 0.75)) scale = 0.75;
+      function cleanup(){
+        if (holder.parentNode) holder.parentNode.removeChild(holder);
+        document.body.classList.remove("is-capturing");
+      }
       setTimeout(function(){
-        window.html2canvas(node, {
-          scale: scale, useCORS: true, backgroundColor: bg, logging: false,
-          width: fullW, height: fullH, windowWidth: fullW, windowHeight: fullH,
-          scrollX: 0, scrollY: 0
+        window.html2canvas(clone, {
+          scale: scale, useCORS: true, backgroundColor: bg, logging: false
         }).then(function(canvas){
-          rings.forEach(function(r){ r.el.style.background = r.bg; });
-          document.body.classList.remove("is-capturing");
+          cleanup();
           capturing = false;
-          var fname = "sales-dashboard-" + (document.getElementById("monthInput").value || "month") + ".png";
-          function ready(url){
-            if (imgUrl && imgUrl.indexOf("blob:") === 0) URL.revokeObjectURL(imgUrl);
-            imgUrl = url;
-            img.src = url;
-            var dl = document.getElementById("exportDownloadBtn");
-            dl.setAttribute("href", url);
-            dl.setAttribute("download", fname);
-            document.getElementById("exportOpenBtn").setAttribute("href", url);
-            loading.style.display = "none";
-            wrap.style.display = "block";
-            // In a regular browser this starts the download immediately; in
-            // webviews that block synthetic clicks it is silently ignored and
-            // the visible «تنزيل الصورة PNG» button does the job instead.
-            try { dl.click(); } catch (e) {}
-          }
-          if (canvas.toBlob) {
-            canvas.toBlob(function(blob){
-              if (blob) ready(URL.createObjectURL(blob));
-              else ready(canvas.toDataURL("image/png"));
-            }, "image/png");
-          } else {
-            ready(canvas.toDataURL("image/png"));
-          }
+          var fname = "sales-dashboard-" + (document.getElementById("monthInput").value || "month") + ".pdf";
+          // One tall PDF page sized to the dashboard itself, so the WHOLE
+          // dashboard lands complete on a single page — nothing clipped,
+          // nothing split across pages.
+          var pageW = 297;
+          var pageH = Math.round(pageW * canvas.height / canvas.width * 10) / 10;
+          var JsPDF = window.jspdf.jsPDF;
+          var pdf = new JsPDF({ orientation: pageH > pageW ? "portrait" : "landscape", unit: "mm", format: [pageW, pageH], compress: true });
+          pdf.addImage(canvas.toDataURL("image/jpeg", 0.92), "JPEG", 0, 0, pageW, pageH);
+          var blob = pdf.output("blob");
+          var url = URL.createObjectURL(blob);
+          if (imgUrl && imgUrl.indexOf("blob:") === 0) URL.revokeObjectURL(imgUrl);
+          imgUrl = url;
+          img.src = canvas.toDataURL("image/jpeg", 0.8);
+          var dl = document.getElementById("exportDownloadBtn");
+          dl.setAttribute("href", url);
+          dl.setAttribute("download", fname);
+          document.getElementById("exportOpenBtn").setAttribute("href", url);
+          loading.style.display = "none";
+          wrap.style.display = "block";
+          // In a regular browser this starts the download immediately; in
+          // webviews that block synthetic clicks it is silently ignored and
+          // the visible «تنزيل الملف PDF» button does the job instead.
+          try { dl.click(); } catch (e) {}
         }).catch(function(){
-          rings.forEach(function(r){ r.el.style.background = r.bg; });
-          document.body.classList.remove("is-capturing");
+          cleanup();
           capturing = false;
           loading.className = "export-loading error";
-          loading.textContent = "حدثت مشكلة أثناء تجهيز الصورة — أغلق النافذة وحاول مرة أخرى.";
+          loading.textContent = "حدثت مشكلة أثناء تجهيز الملف — أغلق النافذة وحاول مرة أخرى.";
         });
       }, 60);
     });
@@ -954,7 +999,7 @@
     captureDashboard();
   });
   document.getElementById("exportDownloadBtn").addEventListener("click", function(){
-    toast("بدأ تنزيل صورة الداشبورد — لو منزلتش، جرّب «فتح الصورة في نافذة جديدة» واحفظها من هناك");
+    toast("بدأ تنزيل ملف PDF — لو منزلش، جرّب «فتح الملف في نافذة جديدة» واحفظه من هناك");
   });
 
   document.getElementById("exportCloseBtn").addEventListener("click", function(){
