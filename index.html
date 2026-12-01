@@ -276,7 +276,7 @@
 
 <div class="wrap">
 
-  <div class="demo-note">بيانات <b>نوفمبر 2026</b> محمّلة من شيت «متابعة الموظفين» — 135 تقريرًا على 22 يومًا (1–30 نوفمبر). المشاكل والغياب وإيداعات التيم ليدر الشخصية بصفر لعدم وجودها في الشيت، وعدّل أي رقم من الجدول بالأسفل وستتحدث كل النتائج والفائزين فورًا.</div>
+  <div class="demo-note">بيانات <b>نوفمبر 2026</b> النهائية — تشمل أرقام التواصل والمهتمين والإيداعات من شيت «متابعة الموظفين» (135 تقريرًا على 22 يومًا، 1–30 نوفمبر)، بالإضافة إلى المشاكل والغياب وإيداعات التيم ليدر الشخصية كما تم إدخالها وتعديلها يدويًا. عدّل أي رقم من الجدول بالأسفل وستتحدث كل النتائج والفائزين فورًا.</div>
 
   <!-- KPIs -->
   <div class="kpis" id="kpis"></div>
@@ -410,22 +410,22 @@
   };
   var leaders = {
     walaa: { depCount: 0, depValue: 0 },
-    reem:  { depCount: 0, depValue: 0 }
+    reem:  { depCount: 4, depValue: 1800 }
   };
   var seq = 100;
   var employees = [
-    { id: 1,  name: "Amir Hakim",     team: "walaa", contacts: 2303, interested: 132, depCount: 1, depValue: 128,  problems: 0, absence: 0 },
-    { id: 2,  name: "Ahmed Hassan",   team: "walaa", contacts: 1718, interested: 77,  depCount: 1, depValue: 700,  problems: 0, absence: 0 },
-    { id: 3,  name: "Maryam mahmoud", team: "walaa", contacts: 1530, interested: 53,  depCount: 0, depValue: 0,    problems: 0, absence: 0 },
-    { id: 4,  name: "Sayed Bona",     team: "walaa", contacts: 1908, interested: 53,  depCount: 4, depValue: 2598, problems: 0, absence: 0 },
-    { id: 5,  name: "Samah ahmed",    team: "walaa", contacts: 1995, interested: 93,  depCount: 2, depValue: 164,  problems: 0, absence: 0 },
+    { id: 1,  name: "Amir Hakim",     team: "walaa", contacts: 2303, interested: 132, depCount: 1, depValue: 128,  problems: 0, absence: 1 },
+    { id: 2,  name: "Ahmed Hassan",   team: "walaa", contacts: 1718, interested: 77,  depCount: 1, depValue: 700,  problems: 2, absence: 7 },
+    { id: 3,  name: "Maryam mahmoud", team: "walaa", contacts: 1530, interested: 53,  depCount: 0, depValue: 0,    problems: 3, absence: 4 },
+    { id: 4,  name: "Sayed Bona",     team: "walaa", contacts: 1908, interested: 53,  depCount: 4, depValue: 1048, problems: 4, absence: 6 },
+    { id: 5,  name: "Samah ahmed",    team: "walaa", contacts: 1995, interested: 93,  depCount: 2, depValue: 164,  problems: 0, absence: 2 },
     { id: 6,  name: "Shafika",        team: "walaa", contacts: 885,  interested: 17,  depCount: 0, depValue: 0,    problems: 0, absence: 0 },
     { id: 7,  name: "Asmaa Bashar",   team: "walaa", contacts: 119,  interested: 8,   depCount: 0, depValue: 0,    problems: 0, absence: 0 },
-    { id: 8,  name: "Yara Baseam",    team: "reem",  contacts: 3501, interested: 99,  depCount: 0, depValue: 0,    problems: 0, absence: 0 },
-    { id: 9,  name: "Salah",          team: "reem",  contacts: 1171, interested: 77,  depCount: 0, depValue: 0,    problems: 0, absence: 0 },
-    { id: 10, name: "WARD",           team: "reem",  contacts: 1017, interested: 86,  depCount: 0, depValue: 0,    problems: 0, absence: 0 },
-    { id: 11, name: "Kareem Mohamed", team: "reem",  contacts: 694,  interested: 27,  depCount: 0, depValue: 0,    problems: 0, absence: 0 },
-    { id: 12, name: "Eman",           team: "reem",  contacts: 365,  interested: 34,  depCount: 0, depValue: 0,    problems: 0, absence: 0 }
+    { id: 8,  name: "Yara Baseam",    team: "reem",  contacts: 3501, interested: 99,  depCount: 0, depValue: 0,    problems: 0, absence: 2 },
+    { id: 9,  name: "Salah",          team: "reem",  contacts: 1171, interested: 77,  depCount: 0, depValue: 0,    problems: 2, absence: 3.5 },
+    { id: 10, name: "WARD",           team: "reem",  contacts: 1017, interested: 86,  depCount: 0, depValue: 0,    problems: 0, absence: 4 },
+    { id: 11, name: "Kareem Mohamed", team: "reem",  contacts: 694,  interested: 27,  depCount: 0, depValue: 0,    problems: 5, absence: 10 },
+    { id: 12, name: "Eman",           team: "reem",  contacts: 365,  interested: 34,  depCount: 0, depValue: 0,    problems: 0, absence: 10 }
   ];
   var filter = "all";
 
@@ -525,7 +525,7 @@
       { l:"إجمالي عدد الإيداعات (فريق + ليدر)", v: fmt(totalDC), s: fmt(tot.dc) + " فريق + " + fmt(leaderDC) + " ليدر" },
       { l:"إجمالي قيمة الإيداعات (فريق + ليدر)", v: fmt(totalDV), s: fmt(tot.dv) + " $ فريق + " + fmt(leaderDV) + " $ ليدر" },
       { l:"واقعة افتعال مشاكل", v: fmt(tot.p), s:"تُخصم 5 نقاط عن كل واقعة", neg:true },
-      { l:"إجمالي أيام الغياب", v: fmt(tot.a), s:"تُخصم 3 نقاط عن كل يوم", neg:true }
+      { l:"إجمالي أيام الغياب", v: (tot.a % 1 === 0 ? fmt(tot.a) : String(tot.a)), s:"تُخصم 3 نقاط عن كل يوم", neg:true }
     ];
     document.getElementById("kpis").innerHTML = cards.map(function(k){
       return '<div class="kpi' + (k.neg ? " neg" : "") + '"><div class="k-label">' + k.l + '</div><div class="k-value">' + k.v + '</div><div class="k-sub">' + k.s + '</div></div>';
@@ -642,7 +642,8 @@
   }
 
   function numInput(e, field, label){
-    return '<div class="f"><label>' + label + '</label><input type="number" min="0" step="1" value="' + e[field] + '" data-id="' + e.id + '" data-field="' + field + '" aria-label="' + label + ' — ' + esc(e.name) + '"></div>';
+    var step = field === "absence" ? "0.5" : "1";
+    return '<div class="f"><label>' + label + '</label><input type="number" min="0" step="' + step + '" value="' + e[field] + '" data-id="' + e.id + '" data-field="' + field + '" aria-label="' + label + ' — ' + esc(e.name) + '"></div>';
   }
 
   function renderTable(r){
