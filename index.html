@@ -9,6 +9,7 @@
 <link rel="preconnect" href="https://fonts.googleapis.com">
 <link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
 <link href="https://fonts.googleapis.com/css2?family=Cairo:wght@400;600;700;800;900&display=swap" rel="stylesheet">
+<script src="https://cdnjs.cloudflare.com/ajax/libs/html2canvas/1.4.1/html2canvas.min.js"></script>
 <style>
   :root{
     --bg:#f4f6f8; --surface:#ffffff; --surface2:#eef1f4; --ink:#14202e; --muted:#5b6b7c;
@@ -217,6 +218,20 @@
   .export-box h3{margin:0 0 6px;font-size:1.2rem;font-weight:900}
   .export-box p{margin:0 0 14px;color:var(--muted);font-size:.92rem}
   .export-box textarea{width:100%;min-height:190px;border:1px solid var(--line);border-radius:10px;background:var(--surface2);color:var(--ink);padding:10px 12px;font-family:ui-monospace,Menlo,Consolas,monospace;font-size:.78rem;line-height:1.6;resize:vertical}
+  #dashboardCapture{background:var(--bg)}
+  .export-preview-wrap{border:1px solid var(--line);border-radius:12px;overflow:hidden;background:var(--surface2);max-height:52vh;overflow-y:auto}
+  .export-preview-wrap img{display:block;width:100%;height:auto}
+  .export-loading{border:1px dashed var(--line);border-radius:12px;padding:28px 16px;text-align:center;color:var(--muted);font-weight:800;background:var(--surface2)}
+  .export-loading.error{color:var(--red);border-color:var(--red)}
+  /* Clean capture: hide editing controls in the exported image so it looks like the finished dashboard */
+  body.is-capturing .actions,
+  body.is-capturing .filters,
+  body.is-capturing .del-f,
+  body.is-capturing .add-form{display:none!important}
+  body.is-capturing input,
+  body.is-capturing select{border-color:transparent!important;background:transparent!important;box-shadow:none!important;-webkit-appearance:none;appearance:none}
+  body.is-capturing .month-box input{background:rgba(255,255,255,.14)!important;color:#fff!important;border:1px solid rgba(255,255,255,.28)!important}
+  body.is-capturing .leader-dep-grid input{text-align:right;font-size:1rem}
   .export-actions{display:flex;flex-wrap:wrap;gap:10px;margin-top:14px}
   .export-actions .btn{flex:1;justify-content:center;min-width:150px}
   .btn-navy{background:var(--navy);color:#fff}
@@ -228,6 +243,7 @@
 </head>
 <body>
 
+<div id="dashboardCapture">
 <header class="top">
   <div class="top-in">
     <div class="top-row">
@@ -246,9 +262,9 @@
         <svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2"><rect x="9" y="9" width="12" height="12" rx="2"/><path d="M5 15V5a2 2 0 0 1 2-2h10"/></svg>
         نسخ ملخص الـ CEO
       </button>
-      <button class="btn btn-ghost" id="csvBtn" type="button">
-        <svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2"><path d="M12 3v12m0 0l-4-4m4 4l4-4M4 21h16"/></svg>
-        تنزيل التقرير Excel ‏(CSV)
+      <button class="btn btn-ghost" id="downloadBtn" type="button">
+        <svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2"><rect x="3" y="3" width="18" height="18" rx="3"/><circle cx="9" cy="9" r="2"/><path d="M21 15l-5-5L5 21"/></svg>
+        تنزيل الداشبورد كصورة
       </button>
       <button class="btn btn-ghost" id="toggleAddBtn" type="button">
         <svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2"><path d="M12 5v14M5 12h14"/></svg>
@@ -357,26 +373,27 @@
 
   <footer>تقرير شهري داخلي — Prime Zone • تُراجع الأرقام مع تقارير فريق المبيعات قبل العرض النهائي.</footer>
 </div>
+</div><!-- /#dashboardCapture -->
 
-<!-- Report export dialog: guaranteed fallback when the browser/webview blocks the file download -->
+<!-- Dashboard image export dialog: the dashboard captured as a PNG, with real
+     user-tapped download links (a synthetic JS click is blocked in webviews) -->
 <div class="export-overlay" id="exportOverlay" role="dialog" aria-modal="true" aria-labelledby="exportTitle">
   <div class="export-box">
-    <h3 id="exportTitle">تقرير الشهر جاهز للتنزيل</h3>
-    <p>دوس «تنزيل الملف» لتحميل ملف CSV يفتح في Excel مباشرة. لو التنزيل ما بدأش (بعض التطبيقات بتحجب التنزيل من داخل الصفحات)، دوس «فتح التقرير في نافذة جديدة» واحفظه من هناك، أو انسخ محتوى التقرير والصقه في Excel أو Google Sheets — هيتوزع على الأعمدة بنفس ترتيب الجدول.</p>
-    <textarea id="exportText" readonly dir="ltr" aria-label="محتوى التقرير بصيغة CSV"></textarea>
+    <h3 id="exportTitle">صورة الداشبورد جاهزة للتنزيل</h3>
+    <p>الصورة دي نسخة مطابقة للداشبورد اللي شايفه دلوقتي — نفس الألوان والكروت والجداول والترتيب — من غير أزرار التعديل والحذف. دوس «تنزيل الصورة» لحفظها PNG بجودة عالية. ولو التنزيل ما بدأش (بعض التطبيقات بتحجب التنزيل من داخل الصفحات)، دوس «فتح الصورة في نافذة جديدة» واحفظها من هناك بالضغط المطوّل أو زر الحفظ.</p>
+    <div class="export-loading" id="exportLoading">جارٍ تجهيز صورة الداشبورد بنفس الشكل… لحظات</div>
+    <div class="export-preview-wrap" id="exportPreviewWrap" style="display:none">
+      <img id="exportPreviewImg" alt="معاينة صورة الداشبورد كما ستُنزَّل">
+    </div>
     <div class="export-actions">
-      <a class="btn btn-gold" id="exportDownloadBtn" href="#" download="sales-evaluation.csv">
+      <a class="btn btn-gold" id="exportDownloadBtn" href="#" download="sales-dashboard.png">
         <svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2"><path d="M12 3v12m0 0l-4-4m4 4l4-4M4 21h16"/></svg>
-        تنزيل الملف على الجهاز
+        تنزيل الصورة PNG
       </a>
       <a class="btn btn-line" id="exportOpenBtn" href="#" target="_blank" rel="noopener">
         <svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2"><path d="M14 4h6v6M20 4L10 14M9 5H6a2 2 0 0 0-2 2v11a2 2 0 0 0 2 2h11a2 2 0 0 0 2-2v-3"/></svg>
-        فتح التقرير في نافذة جديدة
+        فتح الصورة في نافذة جديدة
       </a>
-      <button class="btn btn-navy" id="exportCopyBtn" type="button">
-        <svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2"><rect x="9" y="9" width="12" height="12" rx="2"/><path d="M5 15V5a2 2 0 0 1 2-2h10"/></svg>
-        نسخ التقرير
-      </button>
       <button class="btn btn-line" id="exportCloseBtn" type="button">إغلاق</button>
     </div>
   </div>
@@ -791,69 +808,107 @@
     }
   });
 
-  // CSV export. NOTE: this page runs inside an app webview (sandboxed iframe) where
-  // a synthetic click on a hidden, JS-created anchor is silently blocked, so the
-  // export dialog instead points REAL, visible anchor elements at the blob URL:
-  // the user's own tap on a real link is what browsers/webviews allow to download.
-  // The object URL is kept alive while the dialog is open (never revoked after a
-  // few seconds), and an "open in new window" link + copy button cover webviews
-  // that block the download attribute itself.
-  var pendingCsv = "", pendingFilename = "", pendingUrl = "";
-  function buildCsv(){
-    var r = compute();
-    var head = ["الترتيب","الموظف","الفريق","التيم ليدر","عملاء التواصل","المهتمون","معدل التحويل %","عدد الإيداعات","قيمة الإيداعات ($)","افتعال مشاكل","أيام غياب","النقاط","التقييم"];
-    var rows = r.sorted.map(function(e){
-      return [e.rank, e.name, TEAMS[e.team].name, TEAMS[e.team].leader, e.contacts, e.interested, e.conv.toFixed(2), e.depCount, e.depValue, e.problems, e.absence, e.score.toFixed(1), gradeOf(e.score).t];
-    });
-    var leaderHead = ["—","إيداعات التيم ليدر الشخصية","الفريق","التيم ليدر","","","","عدد إيداعات الليدر","قيمة إيداعات الليدر ($)","","","نقاط القيادة","نقاط إيداعات الليدر الشخصية /30"];
-    var leaderRows = Object.keys(TEAMS).map(function(k){
-      var t = r.teams[k];
-      return ["—", TEAMS[k].leader + " (ليدر)", TEAMS[k].name, TEAMS[k].leader, "", "", "", t.leaderDepCount, t.leaderDepValue, "", "", t.leaderScore.toFixed(1), t.leaderPersonalPts.toFixed(1)];
-    });
-    var all = [head].concat(rows).concat([[]]).concat([leaderHead]).concat(leaderRows);
-    return "﻿" + all.map(function(row){
-      if (!row.length) return "";
-      return row.map(function(c){ return '"' + String(c).replace(/"/g,'""') + '"'; }).join(",");
-    }).join("\r\n");
-  }
-  function prepareExport(){
-    pendingCsv = buildCsv();
-    pendingFilename = "sales-evaluation-" + (document.getElementById("monthInput").value || "month") + ".csv";
-    document.getElementById("exportText").value = pendingCsv;
-    if (pendingUrl) URL.revokeObjectURL(pendingUrl);
-    pendingUrl = "";
-    try {
-      var blob = new Blob([pendingCsv], { type: "text/csv;charset=utf-8" });
-      pendingUrl = URL.createObjectURL(blob);
-    } catch (err) { pendingUrl = ""; }
-    if (!pendingUrl) {
-      // Last-resort URL form if Blob object URLs are unavailable in this webview.
-      pendingUrl = "data:text/csv;charset=utf-8," + encodeURIComponent(pendingCsv);
-    }
-    var dl = document.getElementById("exportDownloadBtn");
-    dl.setAttribute("href", pendingUrl);
-    dl.setAttribute("download", pendingFilename);
-    document.getElementById("exportOpenBtn").setAttribute("href", pendingUrl);
-  }
+  // Dashboard image export: the dashboard is captured exactly as it looks —
+  // same colors, cards, tables and Arabic RTL layout — and downloaded as a
+  // PNG image, not as text/CSV. NOTE: this page runs inside an app webview
+  // (sandboxed iframe) where a synthetic click on a hidden, JS-created anchor
+  // is silently blocked, so the export dialog points REAL, visible anchor
+  // elements at the image blob URL: the user's own tap on a real link is what
+  // browsers/webviews allow to download. The object URL stays alive while the
+  // dialog is open, and an "open in new window" link covers webviews that
+  // block the download attribute itself.
   var exportOverlay = document.getElementById("exportOverlay");
-  document.getElementById("csvBtn").addEventListener("click", function(){
-    prepareExport();
+  var imgUrl = "";
+  var capturing = false;
+
+  function ringImage(pct){
+    // html2canvas cannot paint conic-gradient, so each leader score ring is
+    // temporarily swapped for an identical canvas-drawn ring image.
+    try {
+      var c = document.createElement("canvas"); c.width = 168; c.height = 168;
+      var ctx = c.getContext("2d");
+      var dark = window.matchMedia && window.matchMedia("(prefers-color-scheme: dark)").matches;
+      ctx.beginPath(); ctx.arc(84, 84, 75, 0, Math.PI * 2);
+      ctx.strokeStyle = dark ? "#1a2a3c" : "#eef1f4"; ctx.lineWidth = 18; ctx.stroke();
+      if (pct > 0) {
+        ctx.beginPath(); ctx.arc(84, 84, 75, -Math.PI / 2, -Math.PI / 2 + Math.PI * 2 * (pct / 100));
+        ctx.strokeStyle = dark ? "#2fbfa9" : "#0e7a6d"; ctx.lineWidth = 18; ctx.stroke();
+      }
+      return c.toDataURL("image/png");
+    } catch (e) { return ""; }
+  }
+
+  function captureDashboard(){
+    if (capturing) return;
+    capturing = true;
+    var loading = document.getElementById("exportLoading");
+    var wrap = document.getElementById("exportPreviewWrap");
+    var img = document.getElementById("exportPreviewImg");
+    loading.className = "export-loading";
+    loading.style.display = "block";
+    loading.textContent = "جارٍ تجهيز صورة الداشبورد بنفس الشكل… لحظات";
+    wrap.style.display = "none";
+    if (typeof window.html2canvas !== "function") {
+      loading.className = "export-loading error";
+      loading.textContent = "تعذّر تحميل أداة تصوير الداشبورد — تحقّق من اتصال الإنترنت ثم أغلق النافذة وحاول مرة أخرى.";
+      capturing = false;
+      return;
+    }
+    document.body.classList.add("is-capturing");
+    var rings = [];
+    document.querySelectorAll(".score-ring").forEach(function(ring){
+      var p = parseFloat(ring.style.getPropertyValue("--p")) || 0;
+      var url = ringImage(p);
+      if (url) {
+        rings.push({ el: ring, bg: ring.style.background });
+        ring.style.background = "url(" + url + ") center / contain no-repeat";
+      }
+    });
+    var node = document.getElementById("dashboardCapture");
+    var bg = getComputedStyle(document.body).backgroundColor;
+    setTimeout(function(){
+      window.html2canvas(node, { scale: 2, useCORS: true, backgroundColor: bg, logging: false }).then(function(canvas){
+        rings.forEach(function(r){ r.el.style.background = r.bg; });
+        document.body.classList.remove("is-capturing");
+        capturing = false;
+        var fname = "sales-dashboard-" + (document.getElementById("monthInput").value || "month") + ".png";
+        function ready(url){
+          if (imgUrl && imgUrl.indexOf("blob:") === 0) URL.revokeObjectURL(imgUrl);
+          imgUrl = url;
+          img.src = url;
+          var dl = document.getElementById("exportDownloadBtn");
+          dl.setAttribute("href", url);
+          dl.setAttribute("download", fname);
+          document.getElementById("exportOpenBtn").setAttribute("href", url);
+          loading.style.display = "none";
+          wrap.style.display = "block";
+        }
+        if (canvas.toBlob) {
+          canvas.toBlob(function(blob){
+            if (blob) ready(URL.createObjectURL(blob));
+            else ready(canvas.toDataURL("image/png"));
+          }, "image/png");
+        } else {
+          ready(canvas.toDataURL("image/png"));
+        }
+      }).catch(function(){
+        rings.forEach(function(r){ r.el.style.background = r.bg; });
+        document.body.classList.remove("is-capturing");
+        capturing = false;
+        loading.className = "export-loading error";
+        loading.textContent = "حدثت مشكلة أثناء تجهيز الصورة — أغلق النافذة وحاول مرة أخرى.";
+      });
+    }, 60);
+  }
+
+  document.getElementById("downloadBtn").addEventListener("click", function(){
     exportOverlay.classList.add("open");
+    captureDashboard();
   });
   document.getElementById("exportDownloadBtn").addEventListener("click", function(){
-    toast("بدأ تنزيل الملف — لو منزلش، جرّب «فتح التقرير في نافذة جديدة» أو انسخ التقرير");
+    toast("بدأ تنزيل صورة الداشبورد — لو منزلتش، جرّب «فتح الصورة في نافذة جديدة» واحفظها من هناك");
   });
-  document.getElementById("exportCopyBtn").addEventListener("click", function(){
-    var ta = document.getElementById("exportText");
-    function done(){ toast("تم نسخ التقرير — الصقه في Excel أو Google Sheets"); }
-    if (navigator.clipboard && navigator.clipboard.writeText) {
-      navigator.clipboard.writeText(ta.value).then(done, function(){ fallbackCopy(); });
-    } else fallbackCopy();
-    function fallbackCopy(){
-      ta.focus(); ta.select();
-      try { document.execCommand("copy"); done(); } catch(e){ toast("حدّد النص في المربع وانسخه يدويًا"); }
-    }
-  });
+
   document.getElementById("exportCloseBtn").addEventListener("click", function(){
     exportOverlay.classList.remove("open");
   });
